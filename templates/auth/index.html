@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+{% block title %}Welcome{% endblock %}
+{% block content %}
+<div class="hero-section">
+  <div class="row align-items-center min-vh-75 py-4">
+    <!-- Left Column: Copy & Actions -->
+    <div class="col-lg-6 py-4">
+      <div class="hero-badge mb-3">
+        <span class="spinner-grow spinner-grow-sm text-primary me-2" style="width: 8px; height: 8px;" role="status"></span>
+        <span>Secure · Real-Time · Role-Based Architecture</span>
+      </div>
+      <h1 class="hero-title">
+        Examination<br>
+        <span class="gradient-text">Management</span><br>
+        Portal
+      </h1>
+      <p class="hero-description">
+        An enterprise-grade academic platform coordinating examination cycles, intelligent slot booking,
+        examiner assignments, and comprehensive rubric-driven evaluations.
+      </p>
+      
+      <div class="d-flex gap-3 flex-wrap mt-4">
+        <a href="{{ url_for('auth.login') }}" class="btn btn-primary btn-lg px-4 shadow">
+          <i class="bi bi-box-arrow-in-right me-2"></i>Sign In to Portal
+        </a>
+        <a href="{{ url_for('auth.register_student') }}" class="btn btn-outline-primary btn-lg px-4">
+          <i class="bi bi-mortarboard me-2"></i>Student Portal
+        </a>
+        <a href="{{ url_for('auth.register_examiner') }}" class="btn btn-outline-teal btn-lg px-4">
+          <i class="bi bi-person-badge me-2"></i>Examiner Portal
+        </a>
+      </div>
+
+      <!-- Trust Metrics Bar -->
+      <div class="row g-3 mt-4 pt-3 border-top">
+        <div class="col-auto pe-4 border-end">
+          <div class="fw-800 fs-4 text-dark mb-0">100%</div>
+          <small class="text-muted text-uppercase fw-600" style="font-size: 0.72rem; letter-spacing: 0.05em;">Conflict-Free</small>
+        </div>
+        <div class="col-auto pe-4 border-end">
+          <div class="fw-800 fs-4 text-dark mb-0">Live</div>
+          <small class="text-muted text-uppercase fw-600" style="font-size: 0.72rem; letter-spacing: 0.05em;">Slot Engine</small>
+        </div>
+        <div class="col-auto">
+          <div class="fw-800 fs-4 text-dark mb-0">Multi-Role</div>
+          <small class="text-muted text-uppercase fw-600" style="font-size: 0.72rem; letter-spacing: 0.05em;">Access Control</small>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Column: Interactive Role Cards -->
+    <div class="col-lg-6 d-flex justify-content-center py-4">
+      <div class="feature-cards-grid">
+        <!-- Admin Card -->
+        <div class="feature-card">
+          <div class="feature-icon admin">
+            <i class="bi bi-shield-lock-fill"></i>
+          </div>
+          <div class="d-flex justify-content-between align-items-center mb-1">
+            <h5>Administrator</h5>
+            <span class="badge bg-secondary small">Control Center</span>
+          </div>
+          <p class="text-muted small mb-3">Orchestrate courses, examination schedules, faculty approvals, and slot quotas.</p>
+          <ul class="list-unstyled small text-muted mb-0">
+            <li><i class="bi bi-check2 text-primary me-1"></i>Exam lifecycle management</li>
+            <li><i class="bi bi-check2 text-primary me-1"></i>Faculty approval pipeline</li>
+          </ul>
+        </div>
+
+        <!-- Examiner Card -->
+        <div class="feature-card mt-lg-4">
+          <div class="feature-icon examiner">
+            <i class="bi bi-person-badge-fill"></i>
+          </div>
+          <div class="d-flex justify-content-between align-items-center mb-1">
+            <h5>Examiner</h5>
+            <span class="badge bg-secondary small">Evaluation Hub</span>
+          </div>
+          <p class="text-muted small mb-3">Publish time slots, manage candidate rosters, and score candidates with rubrics.</p>
+          <ul class="list-unstyled small text-muted mb-0">
+            <li><i class="bi bi-check2 text-teal me-1"></i>Dynamic slot scheduling</li>
+            <li><i class="bi bi-check2 text-teal me-1"></i>Criterion-based scoring</li>
+          </ul>
+        </div>
+
+        <!-- Student Card -->
+        <div class="feature-card">
+          <div class="feature-icon student">
+            <i class="bi bi-mortarboard-fill"></i>
+          </div>
+          <div class="d-flex justify-content-between align-items-center mb-1">
+            <h5>Student</h5>
+            <span class="badge bg-secondary small">Self-Service</span>
+          </div>
+          <p class="text-muted small mb-3">Reserve optimal exam slots, track upcoming schedules, and inspect detailed scorecards.</p>
+          <ul class="list-unstyled small text-muted mb-0">
+            <li><i class="bi bi-check2 text-primary me-1"></i>Real-time seat reservation</li>
+            <li><i class="bi bi-check2 text-primary me-1"></i>Published scorecards &amp; feedback</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

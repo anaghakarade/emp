@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+{% block title %}Rubrics - {{ exam.exam_name }}{% endblock %}
+{% block content %}
+<div class="page-header d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+  <div>
+    <nav aria-label="breadcrumb">
+      <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{{ url_for('admin.examinations') }}">Examinations</a></li>
+        <li class="breadcrumb-item active">Rubrics</li>
+      </ol>
+    </nav>
+    <h1 class="page-title"><i class="bi bi-list-check me-2 text-primary"></i>Evaluation Rubrics</h1>
+    <p class="text-muted mb-0">
+      <strong>{{ exam.exam_name }}</strong> &bull;
+      <span class="badge bg-secondary-subtle text-dark border">{{ exam.exam_type }}</span> &bull;
+      <code>{{ exam.course.course_code }}</code>
+    </p>
+  </div>
+  <a href="{{ url_for('admin.new_rubric', exam_id=exam.id) }}" class="btn btn-primary shadow-sm" id="add-rubric-btn">
+    <i class="bi bi-plus-lg me-1"></i>Add Rubric Criterion
+  </a>
+</div>
+
+{% if rubrics %}
+<div class="row g-3 mb-4">
+  <div class="col-sm-6 col-md-3">
+    <div class="stat-card stat-purple">
+      <div class="stat-icon"><i class="bi bi-check2-circle"></i></div>
+      <div class="stat-value">{{ exam.total_rubric_marks }}</div>
+      <div class="stat-label">Total Rubric Marks</div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-md-3">
+    <div class="stat-card stat-blue">
+      <div class="stat-icon"><i class="bi bi-trophy"></i></div>
+      <div class="stat-value">{{ exam.max_marks }}</div>
+      <div class="stat-label">Exam Target Marks</div>
+    </div>
+  </div>
+</div>
+{% endif %}
+
+<div class="card emp-card">
+  <div class="card-body p-0">
+    {% if rubrics %}
+    <div class="table-responsive">
+      <table class="table table-hover emp-table mb-0">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Evaluation Criterion</th>
+            <th>Max Marks</th>
+            <th>Weightage</th>
+            <th>Assessment Guideline / Description</th>
+            <th class="text-end">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for rubric in rubrics %}
+          <tr>
+            <td><span class="text-muted small fw-600">{{ loop.index }}</span></td>
+            <td>
+              <span class="fw-600 text-dark">{{ rubric.criterion_name }}</span>
+            </td>
+            <td>
+              <span class="badge bg-success-subtle text-success border border-success-subtle">
+                {{ rubric.max_marks }} marks
+              </span>
+            </td>
+            <td>
+              <span class="badge bg-light text-dark border">{{ rubric.weightage }}x</span>
+            </td>
+            <td class="text-muted small">
+              {{ rubric.description or 'No specific guideline notes.' }}
+            </td>
+            <td class="text-end">
+              <div class="d-inline-flex gap-1 justify-content-end">
+                <a href="{{ url_for('admin.edit_rubric', rubric_id=rubric.id) }}" class="btn btn-sm btn-outline-primary" title="Edit Criterion">
+                  <i class="bi bi-pencil"></i>
+                </a>
+                <form method="POST" action="{{ url_for('admin.delete_rubric', rubric_id=rubric.id) }}" class="d-inline"
+                      onsubmit="return confirm('Delete criterion: {{ rubric.criterion_name }}?')">
+                  <button type="submit" class="btn btn-sm btn-outline-danger" title="Delete Criterion">
+                    <i class="bi bi-trash"></i>
+                  </button>
+                </form>
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="empty-state py-5">
+      <i class="bi bi-list-check text-muted fs-1"></i>
+      <h5>No rubric criteria configured</h5>
+      <p class="text-muted small">Define granular assessment rubrics so examiners can objectively score candidate performance.</p>
+      <a href="{{ url_for('admin.new_rubric', exam_id=exam.id) }}" class="btn btn-primary shadow-sm">
+        <i class="bi bi-plus-lg me-1"></i>Add First Criterion
+      </a>
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+<div class="mt-4">
+  <a href="{{ url_for('admin.examinations') }}" class="btn btn-outline-secondary">
+    <i class="bi bi-arrow-left me-1"></i>Back to Examinations
+  </a>
+</div>
+{% endblock %}

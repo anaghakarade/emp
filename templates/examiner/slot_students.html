@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+{% block title %}Booked Students{% endblock %}
+{% block content %}
+<div class="page-header mb-4">
+  <nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+      <li class="breadcrumb-item"><a href="{{ url_for('examiner.my_slots') }}">My Slots</a></li>
+      <li class="breadcrumb-item active">Candidate Roster</li>
+    </ol>
+  </nav>
+  <h1 class="page-title"><i class="bi bi-people me-2 text-teal"></i>Candidate Roster</h1>
+  <div class="d-flex gap-2 flex-wrap align-items-center mt-2">
+    <span class="badge bg-primary-subtle text-primary border border-primary-subtle fw-600">
+      {{ slot.examination.exam_name }}
+    </span>
+    <span class="text-muted small">
+      <i class="bi bi-calendar-event me-1"></i>{{ slot.date.strftime('%d %b %Y') }}
+    </span>
+    <span class="text-muted small">
+      <i class="bi bi-clock me-1"></i>{{ slot.start_time.strftime('%H:%M') }} – {{ slot.end_time.strftime('%H:%M') }}
+    </span>
+    {% if slot.venue %}
+    <span class="text-muted small">
+      <i class="bi bi-geo-alt me-1"></i>{{ slot.venue }}
+    </span>
+    {% endif %}
+  </div>
+</div>
+
+<div class="card emp-card">
+  <div class="card-body p-0">
+    {% if bookings %}
+    <div class="table-responsive">
+      <table class="table table-hover emp-table mb-0">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Candidate</th>
+            <th>Student ID</th>
+            <th>Email</th>
+            <th>Booking Confirmed</th>
+            <th>Evaluation State</th>
+            <th class="text-end">Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for booking in bookings %}
+          <tr>
+            <td><span class="text-muted small fw-600">{{ loop.index }}</span></td>
+            <td>
+              <div class="d-flex align-items-center gap-2">
+                <div class="avatar-sm bg-primary-subtle text-primary fw-700">{{ booking.student_profile.user.full_name[0].upper() }}</div>
+                <div class="fw-600 text-dark">{{ booking.student_profile.user.full_name }}</div>
+              </div>
+            </td>
+            <td>
+              <code class="px-2 py-1 bg-light border rounded text-dark fw-600">{{ booking.student_profile.student_id or '—' }}</code>
+            </td>
+            <td class="text-muted small">
+              <i class="bi bi-envelope me-1"></i>{{ booking.student_profile.user.email }}
+            </td>
+            <td class="small text-muted">{{ booking.booking_date.strftime('%d %b %Y') }}</td>
+            <td>
+              {% if booking.evaluation %}
+                {% if booking.evaluation.is_published %}
+                  <span class="badge bg-success-subtle text-success border border-success-subtle">
+                    {{ booking.evaluation.total_marks }} marks &check; Published
+                  </span>
+                {% else %}
+                  <div class="d-inline-flex align-items-center gap-1">
+                    <span class="badge bg-warning-subtle text-warning border border-warning-subtle">
+                      {{ booking.evaluation.total_marks }} marks (Draft)
+                    </span>
+                    <form method="POST" action="{{ url_for('examiner.publish_evaluation', eval_id=booking.evaluation.id) }}" class="d-inline">
+                      <button type="submit" class="btn btn-sm btn-outline-success py-0 px-2" title="Publish Results to Student">Publish</button>
+                    </form>
+                  </div>
+                {% endif %}
+              {% else %}
+                <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle">
+                  Awaiting Evaluation
+                </span>
+              {% endif %}
+            </td>
+            <td class="text-end">
+              <a href="{{ url_for('examiner.evaluate', booking_id=booking.id) }}" class="btn btn-sm btn-primary shadow-sm">
+                <i class="bi bi-clipboard-check me-1"></i>
+                {% if booking.evaluation %}Review &amp; Update{% else %}Evaluate Candidate{% endif %}
+              </a>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="empty-state py-5">
+      <i class="bi bi-person-x text-muted fs-1"></i>
+      <h5>No candidate bookings for this slot</h5>
+      <p class="text-muted small">Once students browse available examination slots, confirmed bookings will appear on this evaluation roster.</p>
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+<div class="mt-4">
+  <a href="{{ url_for('examiner.my_slots') }}" class="btn btn-outline-secondary">
+    <i class="bi bi-arrow-left me-1"></i>Back to My Slots
+  </a>
+</div>
+{% endblock %}

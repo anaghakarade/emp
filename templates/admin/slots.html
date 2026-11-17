@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+{% block title %}Examination Slots{% endblock %}
+{% block content %}
+<div class="page-header d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+  <div>
+    <h1 class="page-title"><i class="bi bi-calendar3 me-2 text-primary"></i>Examination Slots Registry</h1>
+    <p class="text-muted mb-0">Overview of faculty time allocations, seat capacities, venues, and examiner reassignments</p>
+  </div>
+</div>
+
+<!-- Filter by exam -->
+<div class="card emp-card mb-4">
+  <div class="card-body py-3">
+    <form method="GET" class="d-flex gap-2 flex-wrap align-items-center">
+      <div class="input-group" style="max-width:400px">
+        <span class="input-group-text"><i class="bi bi-funnel"></i></span>
+        <select name="exam_id" class="form-select" onchange="this.form.submit()" id="slot-exam-filter">
+          <option value="">All Examinations</option>
+          {% for exam in examinations %}
+          <option value="{{ exam.id }}" {% if exam_id == exam.id %}selected{% endif %}>{{ exam.exam_name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      {% if exam_id %}
+      <a href="{{ url_for('admin.slots') }}" class="btn btn-outline-secondary">
+        <i class="bi bi-x-circle me-1"></i>Reset Filter
+      </a>
+      {% endif %}
+    </form>
+  </div>
+</div>
+
+<div class="card emp-card">
+  <div class="card-body p-0">
+    {% if slots %}
+    <div class="table-responsive">
+      <table class="table table-hover emp-table mb-0">
+        <thead>
+          <tr>
+            <th>Slot #</th>
+            <th>Examination</th>
+            <th>Faculty Examiner</th>
+            <th>Session Date</th>
+            <th>Time Window</th>
+            <th>Venue / Lab</th>
+            <th>Quota</th>
+            <th>Availability</th>
+            <th>Status</th>
+            <th class="text-end">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for slot in slots %}
+          <tr>
+            <td><span class="text-muted small fw-600">#{{ slot.id }}</span></td>
+            <td>
+              <div class="fw-600 text-dark">{{ slot.examination.exam_name }}</div>
+              <small class="text-muted">{{ slot.examination.course.course_code }}</small>
+            </td>
+            <td>
+              <div class="d-flex align-items-center gap-2">
+                <div class="avatar-sm bg-teal-subtle text-teal fw-700" style="width: 28px; height: 28px; font-size: 0.75rem;">
+                  {{ slot.examiner_profile.user.full_name[0].upper() }}
+                </div>
+                <span class="small fw-500">{{ slot.examiner_profile.user.full_name }}</span>
+              </div>
+            </td>
+            <td class="small fw-600">{{ slot.date.strftime('%d %b %Y') }}</td>
+            <td class="small text-muted">
+              <i class="bi bi-clock me-1"></i>{{ slot.start_time.strftime('%H:%M') }} – {{ slot.end_time.strftime('%H:%M') }}
+            </td>
+            <td class="small text-muted">
+              {% if slot.venue %}<i class="bi bi-geo-alt me-1"></i>{{ slot.venue }}{% else %}—{% endif %}
+            </td>
+            <td><span class="fw-600">{{ slot.max_capacity }}</span></td>
+            <td>
+              <span class="badge {% if slot.available_seats > 0 %}bg-success-subtle text-success border border-success-subtle{% else %}bg-danger-subtle text-danger border border-danger-subtle{% endif %}">
+                {{ slot.available_seats }} left
+              </span>
+            </td>
+            <td>
+              <span class="badge badge-slot-{{ slot.status.lower() }}">{{ slot.status }}</span>
+            </td>
+            <td class="text-end">
+              <div class="d-inline-flex gap-1 justify-content-end">
+                <a href="{{ url_for('admin.change_examiner', slot_id=slot.id) }}" class="btn btn-sm btn-outline-primary" title="Change Assigned Examiner">
+                  <i class="bi bi-person-gear me-1"></i>Reassign
+                </a>
+                <a href="{{ url_for('admin.bookings') }}?slot_id={{ slot.id }}" class="btn btn-sm btn-outline-teal" title="View Enrolled Bookings">
+                  <i class="bi bi-bookmark-check"></i>
+                </a>
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="empty-state py-5">
+      <i class="bi bi-calendar-x text-muted fs-1"></i>
+      <h5>No examination slots found</h5>
+      <p class="text-muted small">Slots are created by faculty examiners once examination cycles reach the slot creation phase.</p>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

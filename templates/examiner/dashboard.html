@@ -1,0 +1,147 @@
+{% extends "base.html" %}
+{% block title %}Examiner Dashboard{% endblock %}
+{% block content %}
+<div class="page-header d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+  <div>
+    <h1 class="page-title"><i class="bi bi-person-badge me-2 text-teal"></i>Faculty Examiner Dashboard</h1>
+    <p class="text-muted mb-0">Welcome back, <strong>{{ current_user.full_name }}</strong>
+      <span class="badge bg-success-subtle text-success border border-success-subtle ms-2">
+        <i class="bi bi-patch-check-fill me-1"></i>{{ profile.status.title() }}
+      </span>
+    </p>
+  </div>
+  <div>
+    <a href="{{ url_for('examiner.examinations') }}" class="btn btn-primary shadow-sm" id="dashboard-create-slot-btn">
+      <i class="bi bi-calendar-plus me-1"></i>Create Exam Slot
+    </a>
+  </div>
+</div>
+
+<!-- Stats -->
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-3">
+    <div class="stat-card stat-blue">
+      <div class="stat-icon"><i class="bi bi-clipboard-check"></i></div>
+      <div class="stat-value">{{ assigned_exams|length }}</div>
+      <div class="stat-label">Assigned Exams</div>
+      <a href="{{ url_for('examiner.examinations') }}" class="stat-link">Browse list</a>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="stat-card stat-teal">
+      <div class="stat-icon"><i class="bi bi-calendar3"></i></div>
+      <div class="stat-value">{{ my_slots|length }}</div>
+      <div class="stat-label">Active Slots</div>
+      <a href="{{ url_for('examiner.my_slots') }}" class="stat-link">Manage slots</a>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="stat-card stat-green">
+      <div class="stat-icon"><i class="bi bi-people"></i></div>
+      <div class="stat-value">{{ total_booked }}</div>
+      <div class="stat-label">Booked Candidates</div>
+      <a href="{{ url_for('examiner.my_slots') }}" class="stat-link">View roster</a>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="stat-card stat-orange">
+      <div class="stat-icon"><i class="bi bi-clipboard-data"></i></div>
+      <div class="stat-value">{{ pending_evals }}</div>
+      <div class="stat-label">Pending Evals</div>
+      <span class="text-muted small">Awaiting grading</span>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <!-- Upcoming Slots -->
+  <div class="col-lg-6">
+    <div class="card emp-card h-100">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <h6 class="mb-0 fw-700"><i class="bi bi-calendar-week me-2 text-teal"></i>Active Slots Schedule</h6>
+        <a href="{{ url_for('examiner.my_slots') }}" class="btn btn-sm btn-outline-secondary">View All</a>
+      </div>
+      <div class="card-body p-0">
+        {% if my_slots %}
+        <ul class="list-group list-group-flush">
+          {% for slot in my_slots[:5] %}
+          <li class="list-group-item d-flex justify-content-between align-items-center py-3">
+            <div>
+              <div class="fw-600 text-dark">{{ slot.examination.exam_name }}</div>
+              <small class="text-muted d-block mt-1">
+                <i class="bi bi-calendar-event me-1"></i>{{ slot.date.strftime('%d %b %Y') }}
+                <span class="mx-1">&bull;</span>
+                <i class="bi bi-clock me-1"></i>{{ slot.start_time.strftime('%H:%M') }} - {{ slot.end_time.strftime('%H:%M') }}
+                {% if slot.venue %}
+                <span class="mx-1">&bull;</span>
+                <i class="bi bi-geo-alt me-1"></i>{{ slot.venue }}
+                {% endif %}
+              </small>
+            </div>
+            <div class="text-end">
+              <span class="badge bg-primary mb-1 d-inline-block">
+                {{ slot.bookings.filter_by(status='Booked').count() + slot.bookings.filter_by(status='Completed').count() }} / {{ slot.max_capacity }} booked
+              </span>
+              <div>
+                <a href="{{ url_for('examiner.slot_students', slot_id=slot.id) }}" class="btn btn-sm btn-outline-primary" title="View Candidate Roster">
+                  <i class="bi bi-people me-1"></i>Candidates
+                </a>
+              </div>
+            </div>
+          </li>
+          {% endfor %}
+        </ul>
+        {% else %}
+        <div class="empty-state py-5">
+          <i class="bi bi-calendar-plus text-teal fs-1"></i>
+          <h5>No slots published yet</h5>
+          <p class="text-muted small">Create time slots for students to reserve their assessment sessions.</p>
+          <a href="{{ url_for('examiner.examinations') }}" class="btn btn-sm btn-primary">Create Slot</a>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Assigned Exams -->
+  <div class="col-lg-6">
+    <div class="card emp-card h-100">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <h6 class="mb-0 fw-700"><i class="bi bi-journal-bookmark me-2 text-primary"></i>Assigned Examinations</h6>
+        <a href="{{ url_for('examiner.examinations') }}" class="btn btn-sm btn-outline-secondary">Browse All</a>
+      </div>
+      <div class="card-body p-0">
+        {% if assigned_exams %}
+        <ul class="list-group list-group-flush">
+          {% for exam in assigned_exams %}
+          <li class="list-group-item d-flex justify-content-between align-items-center py-3">
+            <div>
+              <div class="fw-600 text-dark">{{ exam.exam_name }}</div>
+              <small class="text-muted d-block mt-1">
+                <span class="badge bg-secondary-subtle text-dark me-1">{{ exam.exam_type }}</span>
+                <code>{{ exam.course.course_code }}</code> &bull; {{ exam.duration_minutes }} mins &bull; {{ exam.max_marks }} marks
+              </small>
+            </div>
+            <div class="text-end">
+              <span class="badge badge-status-exam-{{ exam.status.lower().replace(' ','-') }} mb-1 d-inline-block">{{ exam.status }}</span>
+              <div>
+                <a href="{{ url_for('examiner.new_slot', exam_id=exam.id) }}" class="btn btn-sm btn-outline-teal">
+                  <i class="bi bi-plus-lg me-1"></i>Add Slot
+                </a>
+              </div>
+            </div>
+          </li>
+          {% endfor %}
+        </ul>
+        {% else %}
+        <div class="empty-state py-5">
+          <i class="bi bi-clipboard text-muted fs-1"></i>
+          <h5>No assigned exams</h5>
+          <p class="text-muted small">Examinations assigned to your department will appear here.</p>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

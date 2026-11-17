@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}My Results{% endblock %}
+{% block content %}
+<div class="page-header mb-4">
+  <h1 class="page-title"><i class="bi bi-award me-2"></i>Examination Results</h1>
+  <p class="text-muted">Your published examination results</p>
+</div>
+
+{% if results %}
+<div class="row g-3">
+  {% for booking, evaluation in results %}
+  <div class="col-md-6 col-lg-4">
+    <div class="card emp-card result-card h-100">
+      <div class="card-body">
+        <div class="d-flex justify-content-between mb-3">
+          <span class="badge bg-success"><i class="bi bi-check-circle me-1"></i>Published</span>
+          <span class="badge bg-info text-dark">{{ booking.slot.examination.exam_type }}</span>
+        </div>
+        <h5 class="fw-600">{{ booking.slot.examination.exam_name }}</h5>
+        <p class="text-muted small">{{ booking.slot.examination.course.course_code }}</p>
+
+        <!-- Score Circle -->
+        <div class="score-display text-center my-3">
+          <div class="score-circle">
+            <span class="score-value">{{ evaluation.total_marks }}</span>
+            <span class="score-max">/ {{ booking.slot.examination.max_marks }}</span>
+          </div>
+          {% set max_m = booking.slot.examination.max_marks or 100 %}
+          {% set pct = (((evaluation.total_marks or 0) / max_m) * 100)|round(1) if max_m > 0 else 0 %}
+          <div class="mt-1">
+            <div class="progress" style="height: 6px">
+              {% set bar_cls = 'bg-success' if pct >= 75 else ('bg-warning' if pct >= 50 else 'bg-danger') %}
+              <div class="progress-bar {{ bar_cls }}" {{ ('style="width: ' ~ pct ~ '%;"')|safe }}></div>
+            </div>
+            <small class="text-muted">{{ pct }}%</small>
+          </div>
+        </div>
+
+        <ul class="list-unstyled small text-muted">
+          <li><i class="bi bi-calendar me-1"></i>{{ booking.slot.date.strftime('%d %b %Y') }}</li>
+          <li><i class="bi bi-person-badge me-1"></i>{{ booking.slot.examiner_profile.user.full_name }}</li>
+          {% if evaluation.remarks %}
+          <li class="mt-1"><i class="bi bi-chat-left-text me-1"></i>
+            <em>"{{ evaluation.remarks[:60] }}{% if evaluation.remarks|length > 60 %}...{% endif %}"</em>
+          </li>
+          {% endif %}
+        </ul>
+
+        <a href="{{ url_for('student.result_detail', booking_id=booking.id) }}" class="btn btn-outline-primary btn-sm w-100 mt-2">
+          <i class="bi bi-eye me-1"></i>View Full Report
+        </a>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="empty-state mt-5">
+  <i class="bi bi-award"></i>
+  <h5>No results yet</h5>
+  <p class="text-muted">Results will appear here after your examinations are evaluated and published.</p>
+  <a href="{{ url_for('student.examinations') }}" class="btn btn-primary">Browse Examinations</a>
+</div>
+{% endif %}
+{% endblock %}

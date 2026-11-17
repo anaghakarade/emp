@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block title %}Book Slot – {{ exam.exam_name }}{% endblock %}
+{% block content %}
+<div class="page-header mb-4">
+  <nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+      <li class="breadcrumb-item"><a href="{{ url_for('student.examinations') }}">Examinations</a></li>
+      <li class="breadcrumb-item active">Book Slot</li>
+    </ol>
+  </nav>
+  <h1 class="page-title"><i class="bi bi-calendar-check me-2"></i>{{ exam.exam_name }}</h1>
+  <div class="d-flex gap-2 flex-wrap">
+    <span class="badge bg-info text-dark">{{ exam.exam_type }}</span>
+    <span class="badge bg-secondary">{{ exam.course.course_code }}</span>
+    <span class="badge badge-status-exam-{{ exam.status.lower().replace(' ','-') }}">{{ exam.status }}</span>
+    <span class="text-muted small"><i class="bi bi-clock me-1"></i>{{ exam.duration_minutes }} min</span>
+    <span class="text-muted small"><i class="bi bi-trophy me-1"></i>{{ exam.max_marks }} marks</span>
+  </div>
+</div>
+
+{% if existing_booking %}
+<div class="alert alert-success">
+  <i class="bi bi-check-circle-fill me-2"></i>
+  You have already booked a slot for this examination.
+  <a href="{{ url_for('student.my_bookings') }}" class="alert-link">View your bookings</a>
+</div>
+{% elif not booking_open %}
+<div class="alert alert-warning">
+  <i class="bi bi-exclamation-triangle me-2"></i>
+  Booking is currently not open for this examination.
+  {% if exam.slot_booking_start %}
+    Booking opens: {{ exam.slot_booking_start.strftime('%d %b %Y') }}
+  {% endif %}
+</div>
+{% endif %}
+
+{% if slots %}
+<div class="row g-3">
+  {% for slot in slots %}
+  <div class="col-md-6 col-lg-4">
+    <div class="card emp-card h-100">
+      <div class="card-body">
+        <div class="d-flex justify-content-between align-items-start mb-2">
+          <span class="badge badge-slot-{{ slot.status.lower() }}">{{ slot.status }}</span>
+          <span class="badge bg-primary">{{ slot.available_seats }} seats left</span>
+        </div>
+        <h6 class="fw-600"><i class="bi bi-calendar me-1"></i>{{ slot.date.strftime('%A, %d %B %Y') }}</h6>
+        <p class="text-muted small mb-1">
+          <i class="bi bi-clock me-1"></i>{{ slot.start_time.strftime('%H:%M') }} – {{ slot.end_time.strftime('%H:%M') }}
+        </p>
+        {% if slot.venue %}
+        <p class="text-muted small mb-1"><i class="bi bi-geo-alt me-1"></i>{{ slot.venue }}</p>
+        {% endif %}
+        <p class="text-muted small mb-3">
+          <i class="bi bi-person-badge me-1"></i>{{ slot.examiner_profile.user.full_name }}
+        </p>
+
+        {% if not existing_booking and booking_open and slot.available_seats > 0 %}
+        <form method="POST" action="{{ url_for('student.book_slot', slot_id=slot.id) }}"
+              onsubmit="return confirm('Book this slot on {{ slot.date.strftime('%d %b %Y') }} at {{ slot.start_time.strftime('%H:%M') }}?')">
+          <div class="d-grid">
+            <button type="submit" class="btn btn-primary btn-sm" id="book-slot-{{ slot.id }}">
+              <i class="bi bi-bookmark-plus me-1"></i>Book This Slot
+            </button>
+          </div>
+        </form>
+        {% elif slot.available_seats <= 0 %}
+        <button class="btn btn-secondary btn-sm w-100" disabled>Full</button>
+        {% else %}
+        <button class="btn btn-outline-secondary btn-sm w-100" disabled>Booking Closed</button>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="empty-state mt-4">
+  <i class="bi bi-calendar-x"></i>
+  <h5>No available slots</h5>
+  <p class="text-muted">No slots are currently available for this examination.</p>
+</div>
+{% endif %}
+{% endblock %}

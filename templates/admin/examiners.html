@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+{% block title %}Examiners{% endblock %}
+{% block content %}
+<div class="page-header d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+  <div>
+    <h1 class="page-title"><i class="bi bi-person-badge me-2 text-primary"></i>Faculty Examiners</h1>
+    <p class="text-muted mb-0">Review examiner registrations, departmental affiliations, and approval credentials</p>
+  </div>
+</div>
+
+<!-- Filters Card -->
+<div class="card emp-card mb-4">
+  <div class="card-body py-3">
+    <form method="GET" class="d-flex gap-2 flex-wrap align-items-center">
+      <div class="input-group" style="max-width:380px">
+        <span class="input-group-text"><i class="bi bi-search"></i></span>
+        <input type="text" name="q" class="form-control" placeholder="Search by name, username or email..." value="{{ q }}" id="examiner-search">
+        <button class="btn btn-primary" type="submit">Search</button>
+      </div>
+      <select name="status" class="form-select" style="max-width:180px" onchange="this.form.submit()" id="examiner-status-filter">
+        <option value="">All Statuses</option>
+        <option value="pending" {% if status_filter=='pending' %}selected{% endif %}>Pending</option>
+        <option value="approved" {% if status_filter=='approved' %}selected{% endif %}>Approved</option>
+        <option value="deactivated" {% if status_filter=='deactivated' %}selected{% endif %}>Deactivated</option>
+      </select>
+      {% if q or status_filter %}
+      <a href="{{ url_for('admin.examiners') }}" class="btn btn-outline-secondary">
+        <i class="bi bi-x-circle me-1"></i>Reset
+      </a>
+      {% endif %}
+    </form>
+  </div>
+</div>
+
+<div class="card emp-card">
+  <div class="card-body p-0">
+    {% if examiners %}
+    <div class="table-responsive">
+      <table class="table table-hover emp-table mb-0">
+        <thead>
+          <tr>
+            <th>Faculty Member</th>
+            <th>Contact Email</th>
+            <th>Department</th>
+            <th>Designation</th>
+            <th>Experience</th>
+            <th>Status</th>
+            <th class="text-end">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for profile in examiners %}
+          <tr>
+            <td>
+              <div class="d-flex align-items-center gap-2">
+                <div class="avatar-sm bg-teal-subtle text-teal fw-700">{{ profile.user.full_name[0].upper() }}</div>
+                <div>
+                  <div class="fw-600 text-dark">{{ profile.user.full_name }}</div>
+                  <small class="text-muted">@{{ profile.user.username }}</small>
+                </div>
+              </div>
+            </td>
+            <td class="text-muted small">
+              <i class="bi bi-envelope me-1"></i>{{ profile.user.email }}
+            </td>
+            <td>
+              <span class="badge bg-secondary-subtle text-dark border">{{ profile.department or 'General' }}</span>
+            </td>
+            <td class="small fw-500">{{ profile.designation or '—' }}</td>
+            <td class="small">{{ profile.experience_years or 0 }} yrs</td>
+            <td>
+              <span class="badge {% if profile.status == 'approved' %}bg-success-subtle text-success border border-success-subtle{% elif profile.status == 'pending' %}bg-warning-subtle text-warning border border-warning-subtle{% else %}bg-danger-subtle text-danger border border-danger-subtle{% endif %}">
+                <i class="bi bi-dot"></i>{{ profile.status.title() }}
+              </span>
+            </td>
+            <td class="text-end">
+              <div class="d-inline-flex gap-1 flex-wrap justify-content-end">
+                {% if profile.status == 'pending' %}
+                <form method="POST" action="{{ url_for('admin.approve_examiner', profile_id=profile.id) }}" class="d-inline">
+                  <button type="submit" class="btn btn-sm btn-success shadow-sm" title="Approve Faculty Examiner">
+                    <i class="bi bi-check-lg me-1"></i>Approve
+                  </button>
+                </form>
+                <form method="POST" action="{{ url_for('admin.reject_examiner', profile_id=profile.id) }}" class="d-inline"
+                      onsubmit="return confirm('Reject and remove {{ profile.user.full_name }}\'s registration?')">
+                  <button type="submit" class="btn btn-sm btn-danger shadow-sm" title="Reject Examiner Registration">
+                    <i class="bi bi-x-lg me-1"></i>Reject
+                  </button>
+                </form>
+                {% endif %}
+                {% if profile.status == 'approved' %}
+                <form method="POST" action="{{ url_for('admin.deactivate_examiner', profile_id=profile.id) }}" class="d-inline"
+                      onsubmit="return confirm('Deactivate examiner {{ profile.user.full_name }}?')">
+                  <button type="submit" class="btn btn-sm btn-outline-danger" title="Deactivate Examiner">
+                    <i class="bi bi-person-x me-1"></i>Deactivate
+                  </button>
+                </form>
+                {% endif %}
+                {% if profile.status == 'deactivated' %}
+                <form method="POST" action="{{ url_for('admin.reactivate_examiner', profile_id=profile.id) }}" class="d-inline">
+                  <button type="submit" class="btn btn-sm btn-outline-success" title="Reactivate Examiner">
+                    <i class="bi bi-person-check me-1"></i>Reactivate
+                  </button>
+                </form>
+                {% endif %}
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="empty-state py-5">
+      <i class="bi bi-person-x text-muted fs-1"></i>
+      <h5>No faculty examiners found</h5>
+      <p class="text-muted small">{% if q or status_filter %}No examiner matched the search criteria.{% else %}No faculty examiners registered yet.{% endif %}</p>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

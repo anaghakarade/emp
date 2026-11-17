@@ -1,0 +1,192 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard{% endblock %}
+{% block content %}
+<div class="page-header d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+  <div>
+    <h1 class="page-title"><i class="bi bi-speedometer2 me-2 text-primary"></i>Admin Operations Center</h1>
+    <p class="text-muted mb-0">System metrics, real-time quota tracking, and pending workflow approvals</p>
+  </div>
+  <div class="d-flex align-items-center gap-2">
+    <a href="{{ url_for('admin.new_examination') }}" class="btn btn-primary shadow-sm">
+      <i class="bi bi-plus-circle me-1"></i>New Examination
+    </a>
+    <a href="{{ url_for('admin.new_course') }}" class="btn btn-outline-primary shadow-sm">
+      <i class="bi bi-journal-plus me-1"></i>New Course
+    </a>
+  </div>
+</div>
+
+<!-- Stats Row -->
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-3">
+    <div class="stat-card stat-blue">
+      <div class="stat-icon"><i class="bi bi-journal-text"></i></div>
+      <div class="stat-value">{{ stats.courses }}</div>
+      <div class="stat-label">Courses</div>
+      <a href="{{ url_for('admin.courses') }}" class="stat-link">Manage courses</a>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="stat-card stat-purple">
+      <div class="stat-icon"><i class="bi bi-clipboard-check"></i></div>
+      <div class="stat-value">{{ stats.examinations }}</div>
+      <div class="stat-label">Examinations</div>
+      <a href="{{ url_for('admin.examinations') }}" class="stat-link">Inspect exams</a>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="stat-card stat-green">
+      <div class="stat-icon"><i class="bi bi-person-badge"></i></div>
+      <div class="stat-value">{{ stats.examiners }}</div>
+      <div class="stat-label">Faculty Examiners</div>
+      <a href="{{ url_for('admin.examiners') }}" class="stat-link">View roster</a>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="stat-card stat-orange">
+      <div class="stat-icon"><i class="bi bi-people"></i></div>
+      <div class="stat-value">{{ stats.students }}</div>
+      <div class="stat-label">Enrolled Students</div>
+      <a href="{{ url_for('admin.students') }}" class="stat-link">View directory</a>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="stat-card stat-teal">
+      <div class="stat-icon"><i class="bi bi-calendar3"></i></div>
+      <div class="stat-value">{{ stats.slots }}</div>
+      <div class="stat-label">Total Slots</div>
+      <a href="{{ url_for('admin.slots') }}" class="stat-link">Review schedule</a>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="stat-card stat-pink">
+      <div class="stat-icon"><i class="bi bi-bookmark-check"></i></div>
+      <div class="stat-value">{{ stats.bookings }}</div>
+      <div class="stat-label">Confirmed Bookings</div>
+      <a href="{{ url_for('admin.bookings') }}" class="stat-link">Audit bookings</a>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="stat-card stat-yellow">
+      <div class="stat-icon"><i class="bi bi-clock-history"></i></div>
+      <div class="stat-value">{{ stats.pending_examiners }}</div>
+      <div class="stat-label">Pending Faculty</div>
+      <a href="{{ url_for('admin.examiners') }}?status=pending" class="stat-link">Review queue</a>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="stat-card stat-indigo">
+      <div class="stat-icon"><i class="bi bi-activity"></i></div>
+      <div class="stat-value">{{ stats.active_exams }}</div>
+      <div class="stat-label">Active Exam Cycles</div>
+      <a href="{{ url_for('admin.examinations') }}" class="stat-link">Track status</a>
+    </div>
+  </div>
+</div>
+
+<!-- Quick Actions + Data Grids -->
+<div class="row g-4">
+  <!-- Quick Actions Panel -->
+  <div class="col-lg-4">
+    <div class="card emp-card h-100">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <h6 class="mb-0 fw-700"><i class="bi bi-lightning-charge me-2 text-primary"></i>Management Hub</h6>
+        <span class="badge bg-secondary-subtle text-secondary small">Direct Actions</span>
+      </div>
+      <div class="card-body d-grid gap-2">
+        <a href="{{ url_for('admin.new_examination') }}" class="btn btn-outline-purple btn-sm text-start py-2">
+          <i class="bi bi-plus-circle me-2 fs-6"></i>Create Examination Cycle
+        </a>
+        <a href="{{ url_for('admin.new_course') }}" class="btn btn-outline-primary btn-sm text-start py-2">
+          <i class="bi bi-journal-plus me-2 fs-6"></i>Register New Course
+        </a>
+        <a href="{{ url_for('admin.examiners') }}?status=pending" class="btn btn-outline-warning btn-sm text-start py-2 d-flex justify-content-between align-items-center">
+          <span><i class="bi bi-person-check me-2 fs-6"></i>Approve Faculty Examiners</span>
+          {% if stats.pending_examiners > 0 %}
+          <span class="badge bg-warning text-dark">{{ stats.pending_examiners }}</span>
+          {% endif %}
+        </a>
+        <a href="{{ url_for('admin.slots') }}" class="btn btn-outline-teal btn-sm text-start py-2">
+          <i class="bi bi-calendar3 me-2 fs-6"></i>Inspect Examination Slots
+        </a>
+        <a href="{{ url_for('admin.bookings') }}" class="btn btn-outline-pink btn-sm text-start py-2">
+          <i class="bi bi-bookmark-check me-2 fs-6"></i>Oversee Candidate Bookings
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pending Examiner Approvals -->
+  <div class="col-lg-4">
+    <div class="card emp-card h-100">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <h6 class="mb-0 fw-700"><i class="bi bi-person-exclamation me-2 text-warning"></i>Pending Approvals</h6>
+        <a href="{{ url_for('admin.examiners') }}?status=pending" class="btn btn-sm btn-outline-secondary">View All</a>
+      </div>
+      <div class="card-body p-0">
+        {% if pending_examiners %}
+          <ul class="list-group list-group-flush">
+            {% for profile in pending_examiners %}
+            <li class="list-group-item d-flex justify-content-between align-items-center py-3">
+              <div class="d-flex align-items-center gap-2">
+                <div class="avatar-sm bg-warning-subtle text-warning fw-700">{{ profile.user.full_name[0].upper() }}</div>
+                <div>
+                  <div class="fw-600 text-dark">{{ profile.user.full_name }}</div>
+                  <small class="text-muted">{{ profile.department or 'General' }} &bull; {{ profile.user.email }}</small>
+                </div>
+              </div>
+              <form method="POST" action="{{ url_for('admin.approve_examiner', profile_id=profile.id) }}">
+                <button type="submit" class="btn btn-sm btn-success">
+                  <i class="bi bi-check-lg"></i> Approve
+                </button>
+              </form>
+            </li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <div class="empty-state py-5">
+            <i class="bi bi-shield-check text-success fs-1"></i>
+            <h5>All clear</h5>
+            <p class="text-muted small">No pending faculty examiner applications waiting for review.</p>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Recent Bookings -->
+  <div class="col-lg-4">
+    <div class="card emp-card h-100">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <h6 class="mb-0 fw-700"><i class="bi bi-clock-history me-2 text-info"></i>Recent Bookings</h6>
+        <a href="{{ url_for('admin.bookings') }}" class="btn btn-sm btn-outline-secondary">View All</a>
+      </div>
+      <div class="card-body p-0">
+        {% if recent_bookings %}
+          <ul class="list-group list-group-flush">
+            {% for booking in recent_bookings %}
+            <li class="list-group-item py-3">
+              <div class="d-flex justify-content-between align-items-start mb-1">
+                <div class="fw-600 text-dark">{{ booking.student_profile.user.full_name }}</div>
+                <span class="badge badge-status-{{ booking.status.lower() }}">{{ booking.status }}</span>
+              </div>
+              <small class="text-muted d-block">{{ booking.slot.examination.exam_name }}</small>
+              <div class="d-flex justify-content-between align-items-center mt-1 text-muted small">
+                <span><i class="bi bi-calendar3 me-1"></i>{{ booking.slot.date.strftime('%d %b %Y') }}</span>
+                <span><i class="bi bi-clock me-1"></i>{{ booking.slot.start_time.strftime('%H:%M') }}</span>
+              </div>
+            </li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <div class="empty-state py-5">
+            <i class="bi bi-bookmark text-muted fs-1"></i>
+            <h5>No recent activity</h5>
+            <p class="text-muted small">No exam slots have been reserved yet.</p>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

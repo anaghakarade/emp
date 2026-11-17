@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+{% block title %}Bookings{% endblock %}
+{% block content %}
+<div class="page-header d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+  <div>
+    <h1 class="page-title"><i class="bi bi-bookmark-check me-2 text-primary"></i>Candidate Bookings</h1>
+    <p class="text-muted mb-0">Monitor reservation lifecycles, publish finalized evaluation scores, and reschedule sessions</p>
+  </div>
+</div>
+
+<!-- Filters Card -->
+<div class="card emp-card mb-4">
+  <div class="card-body py-3">
+    <form method="GET" class="d-flex gap-2 flex-wrap align-items-center">
+      <div class="input-group" style="max-width:380px">
+        <span class="input-group-text"><i class="bi bi-search"></i></span>
+        <input type="text" name="q" class="form-control" placeholder="Search by candidate name or student ID..." value="{{ q }}" id="booking-search">
+        <button class="btn btn-primary" type="submit">Search</button>
+      </div>
+      <select name="status" class="form-select" style="max-width:180px" onchange="this.form.submit()" id="booking-status-filter">
+        <option value="">All Statuses</option>
+        <option value="Booked" {% if status_filter=='Booked' %}selected{% endif %}>Booked</option>
+        <option value="Cancelled" {% if status_filter=='Cancelled' %}selected{% endif %}>Cancelled</option>
+        <option value="Completed" {% if status_filter=='Completed' %}selected{% endif %}>Completed</option>
+      </select>
+      {% if q or status_filter %}
+      <a href="{{ url_for('admin.bookings') }}" class="btn btn-outline-secondary">
+        <i class="bi bi-x-circle me-1"></i>Reset
+      </a>
+      {% endif %}
+    </form>
+  </div>
+</div>
+
+<div class="card emp-card">
+  <div class="card-body p-0">
+    {% if bookings %}
+    <div class="table-responsive">
+      <table class="table table-hover emp-table mb-0">
+        <thead>
+          <tr>
+            <th>Booking #</th>
+            <th>Candidate</th>
+            <th>Examination</th>
+            <th>Reserved Slot</th>
+            <th>Faculty Examiner</th>
+            <th>Booked Date</th>
+            <th>Status</th>
+            <th>Evaluation State</th>
+            <th class="text-end">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for booking in bookings %}
+          <tr>
+            <td><span class="text-muted small fw-600">#{{ booking.id }}</span></td>
+            <td>
+              <div class="fw-600 text-dark">{{ booking.student_profile.user.full_name }}</div>
+              <code class="small text-muted">{{ booking.student_profile.student_id or '—' }}</code>
+            </td>
+            <td>
+              <div class="fw-600 text-dark">{{ booking.slot.examination.exam_name }}</div>
+              <small class="text-muted">{{ booking.slot.examination.course.course_code }}</small>
+            </td>
+            <td>
+              <div class="fw-600">{{ booking.slot.date.strftime('%d %b %Y') }}</div>
+              <small class="text-muted"><i class="bi bi-clock me-1"></i>{{ booking.slot.start_time.strftime('%H:%M') }}</small>
+            </td>
+            <td>
+              <span class="small fw-500">{{ booking.slot.examiner_profile.user.full_name }}</span>
+            </td>
+            <td class="small text-muted">{{ booking.booking_date.strftime('%d %b %Y') }}</td>
+            <td>
+              <span class="badge badge-status-{{ booking.status.lower() }}">{{ booking.status }}</span>
+            </td>
+            <td>
+              {% if booking.evaluation %}
+                {% if booking.evaluation.is_published %}
+                  <span class="badge bg-success-subtle text-success border border-success-subtle">
+                    <i class="bi bi-check-circle me-1"></i>Published ({{ booking.evaluation.total_marks }} marks)
+                  </span>
+                {% else %}
+                  <div class="d-inline-flex align-items-center gap-1">
+                    <span class="badge bg-warning-subtle text-warning border border-warning-subtle">
+                      {{ booking.evaluation.total_marks }} marks
+                    </span>
+                    <form method="POST" action="{{ url_for('admin.publish_evaluation', eval_id=booking.evaluation.id) }}" class="d-inline">
+                      <button type="submit" class="btn btn-sm btn-outline-success py-0 px-2" title="Publish Marks to Student">Publish</button>
+                    </form>
+                  </div>
+                {% endif %}
+              {% else %}
+                <span class="text-muted small">—</span>
+              {% endif %}
+            </td>
+            <td class="text-end">
+              <div class="d-inline-flex gap-1 justify-content-end">
+                {% if booking.status == 'Booked' %}
+                <a href="{{ url_for('admin.reschedule_booking', booking_id=booking.id) }}" class="btn btn-sm btn-outline-primary" title="Reschedule Session">
+                  <i class="bi bi-calendar-event me-1"></i>Reschedule
+                </a>
+                <form method="POST" action="{{ url_for('admin.cancel_booking', booking_id=booking.id) }}" class="d-inline"
+                      onsubmit="return confirm('Cancel booking #{{ booking.id }}?')">
+                  <button type="submit" class="btn btn-sm btn-outline-danger" title="Cancel Booking">
+                    <i class="bi bi-x-circle"></i>
+                  </button>
+                </form>
+                {% endif %}
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="empty-state py-5">
+      <i class="bi bi-bookmark-x text-muted fs-1"></i>
+      <h5>No candidate bookings found</h5>
+      <p class="text-muted small">{% if q or status_filter %}No reservations matched your filter criteria.{% else %}No student bookings recorded yet.{% endif %}</p>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

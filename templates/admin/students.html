@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block title %}Students{% endblock %}
+{% block content %}
+<div class="page-header d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+  <div>
+    <h1 class="page-title"><i class="bi bi-people me-2 text-primary"></i>Enrolled Students</h1>
+    <p class="text-muted mb-0">Inspect candidate profiles, academic departments, semester cohorts, and reservation tallies</p>
+  </div>
+</div>
+
+<!-- Search Card -->
+<div class="card emp-card mb-4">
+  <div class="card-body py-3">
+    <form method="GET" class="d-flex gap-2 flex-wrap align-items-center">
+      <div class="input-group" style="max-width:420px">
+        <span class="input-group-text"><i class="bi bi-search"></i></span>
+        <input type="text" name="q" class="form-control" placeholder="Search by student name, username or ID..." value="{{ q }}" id="student-search">
+        <button class="btn btn-primary" type="submit">Search</button>
+      </div>
+      {% if q %}
+      <a href="{{ url_for('admin.students') }}" class="btn btn-outline-secondary">
+        <i class="bi bi-x-circle me-1"></i>Reset
+      </a>
+      {% endif %}
+    </form>
+  </div>
+</div>
+
+<div class="card emp-card">
+  <div class="card-body p-0">
+    {% if students %}
+    <div class="table-responsive">
+      <table class="table table-hover emp-table mb-0">
+        <thead>
+          <tr>
+            <th>Student Profile</th>
+            <th>Roll / ID</th>
+            <th>Email</th>
+            <th>Department</th>
+            <th>Degree Program</th>
+            <th>Semester</th>
+            <th class="text-end">Total Bookings</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for profile in students %}
+          <tr>
+            <td>
+              <div class="d-flex align-items-center gap-2">
+                <div class="avatar-sm bg-primary-subtle text-primary fw-700">{{ profile.user.full_name[0].upper() }}</div>
+                <div>
+                  <div class="fw-600 text-dark">{{ profile.user.full_name }}</div>
+                  <small class="text-muted">@{{ profile.user.username }}</small>
+                </div>
+              </div>
+            </td>
+            <td>
+              <code class="px-2 py-1 bg-light border rounded text-dark fw-600">{{ profile.student_id or '—' }}</code>
+            </td>
+            <td class="small text-muted">
+              <i class="bi bi-envelope me-1"></i>{{ profile.user.email }}
+            </td>
+            <td>
+              <span class="badge bg-secondary-subtle text-dark border">{{ profile.department or '—' }}</span>
+            </td>
+            <td class="small fw-500">{{ profile.program or '—' }}</td>
+            <td>
+              <span class="badge bg-light text-dark border">Sem {{ profile.semester or '—' }}</span>
+            </td>
+            <td class="text-end">
+              <span class="badge bg-primary-subtle text-primary border border-primary-subtle">
+                {{ profile.bookings.count() }} bookings
+              </span>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="empty-state py-5">
+      <i class="bi bi-people text-muted fs-1"></i>
+      <h5>No students found</h5>
+      <p class="text-muted small">{% if q %}No student matched your query "{{ q }}".{% else %}No student accounts registered yet.{% endif %}</p>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% block title %}My Slots{% endblock %}
+{% block content %}
+<div class="page-header d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+  <div>
+    <h1 class="page-title"><i class="bi bi-calendar-week me-2 text-teal"></i>My Examination Slots</h1>
+    <p class="text-muted mb-0">Manage published evaluation windows, seat caps, candidate enrollments, and grading rosters</p>
+  </div>
+  <a href="{{ url_for('examiner.examinations') }}" class="btn btn-primary shadow-sm" id="create-slot-btn">
+    <i class="bi bi-plus-lg me-1"></i>Create New Slot
+  </a>
+</div>
+
+<div class="card emp-card">
+  <div class="card-body p-0">
+    {% if slots %}
+    <div class="table-responsive">
+      <table class="table table-hover emp-table mb-0">
+        <thead>
+          <tr>
+            <th>Examination</th>
+            <th>Session Date</th>
+            <th>Time Window</th>
+            <th>Venue</th>
+            <th>Capacity</th>
+            <th>Booked Candidates</th>
+            <th>Status</th>
+            <th class="text-end">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for slot in slots %}
+          <tr>
+            <td>
+              <div class="fw-600 text-dark">{{ slot.examination.exam_name }}</div>
+              <small class="text-muted"><code>{{ slot.examination.course.course_code }}</code></small>
+            </td>
+            <td class="fw-600">{{ slot.date.strftime('%d %b %Y') }}</td>
+            <td class="small text-muted">
+              <i class="bi bi-clock me-1"></i>{{ slot.start_time.strftime('%H:%M') }} – {{ slot.end_time.strftime('%H:%M') }}
+            </td>
+            <td class="small text-muted">
+              {% if slot.venue %}<i class="bi bi-geo-alt me-1"></i>{{ slot.venue }}{% else %}—{% endif %}
+            </td>
+            <td><span class="fw-600">{{ slot.max_capacity }}</span></td>
+            <td>
+              {% set booked_count = slot.bookings.filter_by(status='Booked').count() + slot.bookings.filter_by(status='Completed').count() %}
+              <span class="badge {% if booked_count >= slot.max_capacity %}bg-danger-subtle text-danger border border-danger-subtle{% elif booked_count > 0 %}bg-primary-subtle text-primary border border-primary-subtle{% else %}bg-secondary-subtle text-secondary border border-secondary-subtle{% endif %}">
+                {{ booked_count }} / {{ slot.max_capacity }}
+              </span>
+            </td>
+            <td><span class="badge badge-slot-{{ slot.status.lower() }}">{{ slot.status }}</span></td>
+            <td class="text-end">
+              {% set exam = slot.examination %}
+              {% set booking_started = exam.slot_booking_start and now() >= exam.slot_booking_start %}
+              <div class="d-inline-flex gap-1 justify-content-end">
+                <a href="{{ url_for('examiner.slot_students', slot_id=slot.id) }}" class="btn btn-sm btn-outline-teal" title="View Candidate Roster">
+                  <i class="bi bi-people me-1"></i>Roster ({{ booked_count }})
+                </a>
+                {% if slot.status not in ('Cancelled', 'Completed') %}
+                  {% if not booking_started %}
+                  <a href="{{ url_for('examiner.edit_slot', slot_id=slot.id) }}" class="btn btn-sm btn-outline-primary" title="Edit Slot Details">
+                    <i class="bi bi-pencil"></i>
+                  </a>
+                  <form method="POST" action="{{ url_for('examiner.cancel_slot', slot_id=slot.id) }}" class="d-inline"
+                        onsubmit="return confirm('Cancel this slot?')">
+                    <button type="submit" class="btn btn-sm btn-outline-danger" title="Cancel Slot">
+                      <i class="bi bi-x-circle"></i>
+                    </button>
+                  </form>
+                  {% endif %}
+                {% endif %}
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="empty-state py-5">
+      <i class="bi bi-calendar-plus text-teal fs-1"></i>
+      <h5>No slots created yet</h5>
+      <p class="text-muted small">You haven't scheduled any examination time slots yet. Get started by selecting an assigned exam.</p>
+      <a href="{{ url_for('examiner.examinations') }}" class="btn btn-primary shadow-sm">
+        <i class="bi bi-plus-lg me-1"></i>Create Exam Slot
+      </a>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

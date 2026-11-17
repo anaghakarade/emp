@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+{% block title %}Result Detail{% endblock %}
+{% block content %}
+<div class="page-header mb-4">
+  <nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+      <li class="breadcrumb-item"><a href="{{ url_for('student.results') }}">Results</a></li>
+      <li class="breadcrumb-item active">Detail</li>
+    </ol>
+  </nav>
+  <h1 class="page-title"><i class="bi bi-award me-2"></i>Examination Result</h1>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-8">
+    <div class="card emp-card mb-4">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <h6 class="mb-0 fw-600">{{ booking.slot.examination.exam_name }}</h6>
+        <span class="badge bg-success"><i class="bi bi-check-circle me-1"></i>Published</span>
+      </div>
+      <div class="card-body">
+        <!-- Score Summary -->
+        <div class="result-summary p-3 rounded mb-4">
+          <div class="row align-items-center">
+            <div class="col-auto">
+              <div class="result-score-big">{{ booking.evaluation.total_marks }}</div>
+              <div class="text-muted small">out of {{ booking.slot.examination.max_marks }}</div>
+            </div>
+            <div class="col">
+              {% set max_m = booking.slot.examination.max_marks or 100 %}
+              {% set pct = (((booking.evaluation.total_marks or 0) / max_m) * 100)|round(1) if max_m > 0 else 0 %}
+              <div class="progress mb-1" style="height: 12px">
+                {% set bar_cls = 'bg-success' if pct >= 75 else ('bg-warning' if pct >= 50 else 'bg-danger') %}
+                <div class="progress-bar {{ bar_cls }}" {{ ('style="width: ' ~ pct ~ '%;"')|safe }}
+                     aria-valuenow="{{ pct }}" aria-valuemin="0" aria-valuemax="100"></div>
+              </div>
+              <div class="fw-600 fs-5">{{ pct }}%</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Rubric Breakdown -->
+        {% if rubrics %}
+        <h6 class="fw-600 mb-3">Criterion-wise Breakdown</h6>
+        <div class="table-responsive mb-4">
+          <table class="table emp-table">
+            <thead>
+              <tr><th>Criterion</th><th>Max Marks</th><th>Obtained</th><th>Weightage</th></tr>
+            </thead>
+            <tbody>
+              {% for rubric in rubrics %}
+              {% set rs = scores.get(rubric.id) %}
+              <tr>
+                <td>
+                  <div class="fw-500">{{ rubric.criterion_name }}</div>
+                  <small class="text-muted">{{ rubric.description or '' }}</small>
+                </td>
+                <td>{{ rubric.max_marks }}</td>
+                <td>
+                  {% if rs %}
+                  <span class="badge {% if rs.marks_obtained >= rubric.max_marks * 0.75 %}bg-success{% elif rs.marks_obtained >= rubric.max_marks * 0.5 %}bg-warning text-dark{% else %}bg-danger{% endif %}">
+                    {{ rs.marks_obtained }}
+                  </span>
+                  {% else %}
+                  <span class="badge bg-secondary">—</span>
+                  {% endif %}
+                </td>
+                <td>{{ rubric.weightage }}x</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% endif %}
+
+        <!-- Remarks -->
+        {% if booking.evaluation.remarks %}
+        <div class="remarks-box p-3 rounded">
+          <h6 class="fw-600 mb-2"><i class="bi bi-chat-left-text me-2"></i>Examiner's Remarks</h6>
+          <p class="mb-0 fst-italic text-muted">"{{ booking.evaluation.remarks }}"</p>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Info Panel -->
+  <div class="col-lg-4">
+    <div class="card emp-card mb-3">
+      <div class="card-header"><h6 class="mb-0 fw-600">Examination Details</h6></div>
+      <div class="card-body">
+        <dl class="row mb-0 small">
+          <dt class="col-5">Exam</dt>
+          <dd class="col-7">{{ booking.slot.examination.exam_name }}</dd>
+          <dt class="col-5">Type</dt>
+          <dd class="col-7"><span class="badge bg-info text-dark">{{ booking.slot.examination.exam_type }}</span></dd>
+          <dt class="col-5">Course</dt>
+          <dd class="col-7">{{ booking.slot.examination.course.course_code }}</dd>
+          <dt class="col-5">Date</dt>
+          <dd class="col-7">{{ booking.slot.date.strftime('%d %b %Y') }}</dd>
+          <dt class="col-5">Time</dt>
+          <dd class="col-7">{{ booking.slot.start_time.strftime('%H:%M') }}</dd>
+          <dt class="col-5">Venue</dt>
+          <dd class="col-7">{{ booking.slot.venue or '—' }}</dd>
+          <dt class="col-5">Examiner</dt>
+          <dd class="col-7">{{ booking.slot.examiner_profile.user.full_name }}</dd>
+          <dt class="col-5">Published</dt>
+          <dd class="col-7">{{ booking.evaluation.published_at.strftime('%d %b %Y') if booking.evaluation.published_at else '—' }}</dd>
+        </dl>
+      </div>
+    </div>
+    <div class="d-grid gap-2">
+      <a href="{{ url_for('student.results') }}" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left me-1"></i>Back to Results
+      </a>
+    </div>
+  </div>
+</div>
+{% endblock %}

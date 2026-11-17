@@ -1,0 +1,203 @@
+{% extends "base.html" %}
+{% block title %}Student Dashboard{% endblock %}
+{% block content %}
+<div class="page-header d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+  <div>
+    <h1 class="page-title"><i class="bi bi-mortarboard me-2 text-primary"></i>Student Portal Dashboard</h1>
+    <p class="text-muted mb-0">Welcome back, <strong>{{ current_user.full_name }}</strong>
+      {% if profile.student_id %}
+      <span class="badge bg-primary-subtle text-primary border border-primary-subtle ms-2">
+        <i class="bi bi-card-heading me-1"></i>{{ profile.student_id }}
+      </span>
+      {% endif %}
+    </p>
+  </div>
+  <div>
+    <a href="{{ url_for('student.examinations') }}" class="btn btn-primary shadow-sm">
+      <i class="bi bi-search me-1"></i>Browse Available Exams
+    </a>
+  </div>
+</div>
+
+<!-- Stats -->
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-3">
+    <div class="stat-card stat-blue">
+      <div class="stat-icon"><i class="bi bi-clipboard-check"></i></div>
+      <div class="stat-value">{{ open_exams|length }}</div>
+      <div class="stat-label">Open Exams</div>
+      <a href="{{ url_for('student.examinations') }}" class="stat-link">Browse exams</a>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="stat-card stat-green">
+      <div class="stat-icon"><i class="bi bi-bookmark-check"></i></div>
+      <div class="stat-value">{{ my_bookings|length }}</div>
+      <div class="stat-label">Active Bookings</div>
+      <a href="{{ url_for('student.my_bookings') }}" class="stat-link">My bookings</a>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="stat-card stat-orange">
+      <div class="stat-icon"><i class="bi bi-calendar-event"></i></div>
+      <div class="stat-value">{{ upcoming|length }}</div>
+      <div class="stat-label">Upcoming Exams</div>
+      <span class="text-muted small">Scheduled ahead</span>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="stat-card stat-purple">
+      <div class="stat-icon"><i class="bi bi-award"></i></div>
+      <div class="stat-value">{{ results|length }}</div>
+      <div class="stat-label">Scorecards Released</div>
+      <a href="{{ url_for('student.results') }}" class="stat-link">View marks</a>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <!-- Upcoming Exams -->
+  <div class="col-lg-6">
+    <div class="card emp-card h-100">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <h6 class="mb-0 fw-700"><i class="bi bi-calendar-check me-2 text-primary"></i>Upcoming Assessment Sessions</h6>
+        <a href="{{ url_for('student.my_bookings') }}" class="btn btn-sm btn-outline-secondary">All Bookings</a>
+      </div>
+      <div class="card-body p-0">
+        {% if upcoming %}
+        <ul class="list-group list-group-flush">
+          {% for booking in upcoming %}
+          <li class="list-group-item py-3">
+            <div class="d-flex justify-content-between align-items-start">
+              <div>
+                <div class="fw-600 text-dark">{{ booking.slot.examination.exam_name }}</div>
+                <small class="text-muted d-block mt-1">
+                  <i class="bi bi-calendar-event me-1"></i>{{ booking.slot.date.strftime('%d %b %Y') }}
+                  <span class="mx-1">&bull;</span>
+                  <i class="bi bi-clock me-1"></i>{{ booking.slot.start_time.strftime('%H:%M') }}
+                  {% if booking.slot.venue %}
+                  <span class="mx-1">&bull;</span>
+                  <i class="bi bi-geo-alt me-1"></i>{{ booking.slot.venue }}
+                  {% endif %}
+                </small>
+                <small class="text-muted d-block mt-1">
+                  <i class="bi bi-person-badge me-1"></i>Examiner: {{ booking.slot.examiner_profile.user.full_name }}
+                </small>
+              </div>
+              <span class="badge bg-primary-subtle text-primary border border-primary-subtle">{{ booking.slot.examination.exam_type }}</span>
+            </div>
+          </li>
+          {% endfor %}
+        </ul>
+        {% else %}
+        <div class="empty-state py-5">
+          <i class="bi bi-calendar-x text-muted fs-1"></i>
+          <h5>No upcoming sessions</h5>
+          <p class="text-muted small">You don't have any pending exam slots reserved right now.</p>
+          <a href="{{ url_for('student.examinations') }}" class="btn btn-sm btn-primary">Browse Open Exams</a>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Available Exams -->
+  <div class="col-lg-6">
+    <div class="card emp-card h-100">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <h6 class="mb-0 fw-700"><i class="bi bi-calendar-plus me-2 text-teal"></i>Open For Slot Booking</h6>
+        <a href="{{ url_for('student.examinations') }}" class="btn btn-sm btn-outline-secondary">Browse All</a>
+      </div>
+      <div class="card-body p-0">
+        {% if open_exams %}
+        <ul class="list-group list-group-flush">
+          {% for exam in open_exams[:4] %}
+          <li class="list-group-item d-flex justify-content-between align-items-center py-3">
+            <div>
+              <div class="fw-600 text-dark">{{ exam.exam_name }}</div>
+              <small class="text-muted d-block mt-1">
+                <span class="badge bg-secondary-subtle text-dark me-1">{{ exam.exam_type }}</span>
+                <code>{{ exam.course.course_code }}</code> &bull; {{ exam.duration_minutes }} mins
+              </small>
+              {% if exam.slot_booking_end %}
+              <small class="text-danger d-block mt-1">
+                <i class="bi bi-hourglass-split me-1"></i>Closes: {{ exam.slot_booking_end.strftime('%d %b %Y') }}
+              </small>
+              {% endif %}
+            </div>
+            <div>
+              <a href="{{ url_for('student.view_slots', exam_id=exam.id) }}" class="btn btn-sm btn-primary shadow-sm">
+                <i class="bi bi-calendar-check me-1"></i>Book Slot
+              </a>
+            </div>
+          </li>
+          {% endfor %}
+        </ul>
+        {% else %}
+        <div class="empty-state py-5">
+          <i class="bi bi-clipboard-check text-muted fs-1"></i>
+          <h5>No exams open for booking</h5>
+          <p class="text-muted small">Check back later once examiners publish new slot quotas.</p>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Recent Results -->
+  {% if results %}
+  <div class="col-12">
+    <div class="card emp-card">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <h6 class="mb-0 fw-700"><i class="bi bi-award me-2 text-success"></i>Recent Examination Results</h6>
+        <a href="{{ url_for('student.results') }}" class="btn btn-sm btn-outline-secondary">View All Results</a>
+      </div>
+      <div class="card-body p-0">
+        <div class="table-responsive">
+          <table class="table emp-table mb-0">
+            <thead>
+              <tr>
+                <th>Examination</th>
+                <th>Assessment Date</th>
+                <th>Score Obtained</th>
+                <th>Performance</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for booking in results[:3] %}
+              {% set max_m = booking.slot.examination.max_marks or 100 %}
+              {% set pct = (((booking.evaluation.total_marks or 0) / max_m) * 100)|round(1) if max_m > 0 else 0 %}
+              <tr>
+                <td class="fw-600 text-dark">{{ booking.slot.examination.exam_name }}</td>
+                <td class="text-muted small">{{ booking.slot.date.strftime('%d %b %Y') }}</td>
+                <td>
+                  <span class="badge bg-success-subtle text-success border border-success-subtle fs-6">
+                    {{ booking.evaluation.total_marks }} / {{ booking.slot.examination.max_marks }}
+                  </span>
+                </td>
+                <td style="min-width: 140px;">
+                  <div class="d-flex align-items-center gap-2">
+                    <div class="progress flex-grow-1" style="height: 6px;">
+                      {% set bar_cls = 'bg-success' if pct >= 75 else ('bg-warning' if pct >= 50 else 'bg-danger') %}
+                      <div class="progress-bar {{ bar_cls }}" {{ ('style="width: ' ~ pct ~ '%;"')|safe }}></div>
+                    </div>
+                    <span class="small fw-600">{{ pct }}%</span>
+                  </div>
+                </td>
+                <td>
+                  <a href="{{ url_for('student.result_detail', booking_id=booking.id) }}" class="btn btn-sm btn-outline-primary">
+                    <i class="bi bi-eye me-1"></i>Inspect Rubric
+                  </a>
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

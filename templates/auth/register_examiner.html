@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block title %}Examiner Registration{% endblock %}
+{% block content %}
+<div class="row justify-content-center py-4">
+  <div class="col-md-9 col-lg-7 col-xl-6">
+    <div class="auth-card">
+      <div class="text-center mb-4">
+        <div class="auth-icon examiner mb-3 shadow">
+          <i class="bi bi-person-badge-fill"></i>
+        </div>
+        <h2 class="fw-800 tracking-tight mb-1">Examiner Registration</h2>
+        <p class="text-muted small">Register as a faculty evaluator. Administrative review required.</p>
+      </div>
+
+      <form method="POST" novalidate>
+        {{ form.hidden_tag() }}
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label" for="full-name-ex"><i class="bi bi-person me-1 text-primary"></i>{{ form.full_name.label.text }}</label>
+            {{ form.full_name(class="form-control" + (" is-invalid" if form.full_name.errors else ""), placeholder="Full name with title", id="full-name-ex") }}
+            {% for e in form.full_name.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
+          </div>
+          <div class="col-md-6">
+            <label class="form-label" for="username-ex"><i class="bi bi-at me-1 text-primary"></i>{{ form.username.label.text }}</label>
+            {{ form.username(class="form-control" + (" is-invalid" if form.username.errors else ""), placeholder="Choose username", id="username-ex") }}
+            {% for e in form.username.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
+          </div>
+          <div class="col-md-6">
+            <label class="form-label" for="email-ex"><i class="bi bi-envelope me-1 text-primary"></i>{{ form.email.label.text }}</label>
+            {{ form.email(class="form-control" + (" is-invalid" if form.email.errors else ""), placeholder="faculty@institution.edu", id="email-ex") }}
+            {% for e in form.email.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
+          </div>
+          <div class="col-md-6">
+            <label class="form-label" for="phone-ex"><i class="bi bi-telephone me-1 text-primary"></i>{{ form.phone.label.text }}</label>
+            {{ form.phone(class="form-control" + (" is-invalid" if form.phone.errors else ""), placeholder="Phone number", id="phone-ex") }}
+            {% for e in form.phone.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
+          </div>
+          <div class="col-md-6">
+            <label class="form-label" for="dept-ex"><i class="bi bi-building me-1 text-primary"></i>{{ form.department.label.text }}</label>
+            {{ form.department(class="form-control" + (" is-invalid" if form.department.errors else ""), placeholder="Department", id="dept-ex") }}
+            {% for e in form.department.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
+          </div>
+          <div class="col-md-6">
+            <label class="form-label" for="designation-ex"><i class="bi bi-award me-1 text-primary"></i>{{ form.designation.label.text }}</label>
+            {{ form.designation(class="form-control" + (" is-invalid" if form.designation.errors else ""), placeholder="e.g. Associate Professor", id="designation-ex") }}
+            {% for e in form.designation.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
+          </div>
+          <div class="col-md-6">
+            <label class="form-label" for="qual-ex"><i class="bi bi-mortarboard me-1 text-primary"></i>{{ form.qualification.label.text }}</label>
+            {{ form.qualification(class="form-control" + (" is-invalid" if form.qualification.errors else ""), placeholder="e.g. Ph.D. Computer Science", id="qual-ex") }}
+            {% for e in form.qualification.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
+          </div>
+          <div class="col-md-6">
+            <label class="form-label" for="exp-ex"><i class="bi bi-clock-history me-1 text-primary"></i>{{ form.experience_years.label.text }}</label>
+            {{ form.experience_years(class="form-control" + (" is-invalid" if form.experience_years.errors else ""), placeholder="Years of experience", id="exp-ex") }}
+            {% for e in form.experience_years.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
+          </div>
+          <div class="col-md-6">
+            <label class="form-label" for="pass-ex"><i class="bi bi-lock me-1 text-primary"></i>{{ form.password.label.text }}</label>
+            {{ form.password(class="form-control" + (" is-invalid" if form.password.errors else ""), placeholder="Min 6 characters", id="pass-ex") }}
+            {% for e in form.password.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
+          </div>
+          <div class="col-md-6">
+            <label class="form-label" for="conf-pass-ex"><i class="bi bi-shield-check me-1 text-primary"></i>{{ form.confirm_password.label.text }}</label>
+            {{ form.confirm_password(class="form-control" + (" is-invalid" if form.confirm_password.errors else ""), placeholder="Repeat password", id="conf-pass-ex") }}
+            {% for e in form.confirm_password.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
+          </div>
+        </div>
+
+        <div class="alert alert-warning mt-3 small">
+          <i class="bi bi-info-circle-fill me-2 fs-6"></i>
+          <span>After submission, your account will be placed in review and must be approved by an administrator before slot creation is enabled.</span>
+        </div>
+
+        <div class="d-grid mt-3">
+          <button type="submit" class="btn btn-primary btn-lg shadow-sm" id="examiner-register-submit">
+            <i class="bi bi-person-check-fill me-2"></i>Submit Examiner Application
+          </button>
+        </div>
+      </form>
+
+      <div class="text-center mt-3 pt-3 border-top">
+        <a href="{{ url_for('auth.login') }}" class="text-muted small text-decoration-none">
+          Already registered? <span class="text-primary fw-600">Sign In &rarr;</span>
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

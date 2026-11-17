@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %}Browse Examinations{% endblock %}
+{% block content %}
+<div class="page-header mb-4">
+  <h1 class="page-title"><i class="bi bi-search me-2"></i>Browse Examinations</h1>
+  <p class="text-muted">Find and book examination slots</p>
+</div>
+
+<!-- Search & Filter -->
+<form method="GET" class="mb-4 d-flex gap-2 flex-wrap align-items-center">
+  <div class="input-group" style="max-width:400px">
+    <input type="text" name="q" class="form-control" placeholder="Search examinations..." value="{{ q }}" id="exam-browse-search">
+    <button class="btn btn-outline-primary" type="submit"><i class="bi bi-search"></i></button>
+  </div>
+  <select name="type" class="form-select" style="max-width:180px" onchange="this.form.submit()" id="exam-type-filter">
+    <option value="">All Types</option>
+    {% for t in ['Viva', 'Practical', 'Project Demo', 'Assessment'] %}
+    <option value="{{ t }}" {% if type_filter == t %}selected{% endif %}>{{ t }}</option>
+    {% endfor %}
+  </select>
+  {% if q or type_filter %}<a href="{{ url_for('student.examinations') }}" class="btn btn-outline-secondary">Clear</a>{% endif %}
+</form>
+
+{% if examinations %}
+<div class="row g-3">
+  {% for exam in examinations %}
+  <div class="col-md-6 col-lg-4">
+    <div class="card emp-card h-100">
+      <div class="card-body">
+        <div class="d-flex justify-content-between align-items-start mb-2">
+          <span class="badge bg-info text-dark">{{ exam.exam_type }}</span>
+          <span class="badge badge-status-exam-{{ exam.status.lower().replace(' ','-') }}">{{ exam.status }}</span>
+        </div>
+        <h5 class="fw-600">{{ exam.exam_name }}</h5>
+        <p class="text-muted small mb-2">{{ exam.course.course_code }} – {{ exam.course.course_name }}</p>
+        {% if exam.description %}
+        <p class="text-muted small">{{ exam.description[:100] }}{% if exam.description|length > 100 %}...{% endif %}</p>
+        {% endif %}
+        <ul class="list-unstyled small text-muted mb-3">
+          <li><i class="bi bi-clock me-1"></i>{{ exam.duration_minutes }} minutes</li>
+          <li><i class="bi bi-trophy me-1"></i>{{ exam.max_marks }} marks</li>
+          {% if exam.slot_booking_start and exam.slot_booking_end %}
+          <li><i class="bi bi-calendar-range me-1"></i>
+            Booking: {{ exam.slot_booking_start.strftime('%d %b') }} – {{ exam.slot_booking_end.strftime('%d %b %Y') }}
+          </li>
+          {% endif %}
+        </ul>
+
+        {% if exam.id in booked_exam_ids %}
+          <div class="d-grid">
+            <span class="btn btn-success btn-sm disabled"><i class="bi bi-check-circle me-1"></i>Already Booked</span>
+          </div>
+        {% elif exam.status == 'Booking Open' and exam.slot_booking_start and exam.slot_booking_end and exam.slot_booking_start <= today <= exam.slot_booking_end %}
+          <div class="d-grid">
+            <a href="{{ url_for('student.view_slots', exam_id=exam.id) }}" class="btn btn-primary btn-sm">
+              <i class="bi bi-calendar-check me-1"></i>Book a Slot
+            </a>
+          </div>
+        {% else %}
+          <div class="d-grid">
+            <a href="{{ url_for('student.view_slots', exam_id=exam.id) }}" class="btn btn-outline-secondary btn-sm">
+              <i class="bi bi-eye me-1"></i>View Slots
+            </a>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="empty-state mt-5">
+  <i class="bi bi-clipboard-x"></i>
+  <h5>No examinations found</h5>
+  <p class="text-muted">{% if q %}No results for "{{ q }}"{% else %}No examinations available right now{% endif %}</p>
+</div>
+{% endif %}
+{% endblock %}

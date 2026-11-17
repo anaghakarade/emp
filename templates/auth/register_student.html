@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block title %}Student Registration{% endblock %}
+{% block content %}
+<div class="row justify-content-center py-4">
+  <div class="col-md-9 col-lg-7 col-xl-6">
+    <div class="auth-card">
+      <div class="text-center mb-4">
+        <div class="auth-icon student mb-3 shadow">
+          <i class="bi bi-mortarboard-fill"></i>
+        </div>
+        <h2 class="fw-800 tracking-tight mb-1">Student Registration</h2>
+        <p class="text-muted small">Create your student credential to book examination slots</p>
+      </div>
+
+      <form method="POST" novalidate>
+        {{ form.hidden_tag() }}
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label" for="full-name"><i class="bi bi-person me-1 text-primary"></i>{{ form.full_name.label.text }}</label>
+            {{ form.full_name(class="form-control" + (" is-invalid" if form.full_name.errors else ""), placeholder="Full name", id="full-name") }}
+            {% for e in form.full_name.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
+          </div>
+          <div class="col-md-6">
+            <label class="form-label" for="student-id"><i class="bi bi-card-heading me-1 text-primary"></i>{{ form.student_id.label.text }}</label>
+            {{ form.student_id(class="form-control" + (" is-invalid" if form.student_id.errors else ""), placeholder="e.g. EMP-2024-001", id="student-id") }}
+            {% for e in form.student_id.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
+          </div>
+          <div class="col-md-6">
+            <label class="form-label" for="reg-username"><i class="bi bi-at me-1 text-primary"></i>{{ form.username.label.text }}</label>
+            {{ form.username(class="form-control" + (" is-invalid" if form.username.errors else ""), placeholder="Choose username", id="reg-username") }}
+            {% for e in form.username.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
+          </div>
+          <div class="col-md-6">
+            <label class="form-label" for="reg-email"><i class="bi bi-envelope me-1 text-primary"></i>{{ form.email.label.text }}</label>
+            {{ form.email(class="form-control" + (" is-invalid" if form.email.errors else ""), placeholder="email@institution.edu", id="reg-email") }}
+            {% for e in form.email.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
+          </div>
+          <div class="col-md-6">
+            <label class="form-label" for="phone"><i class="bi bi-telephone me-1 text-primary"></i>{{ form.phone.label.text }}</label>
+            {{ form.phone(class="form-control" + (" is-invalid" if form.phone.errors else ""), placeholder="Phone number", id="phone") }}
+            {% for e in form.phone.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
+          </div>
+          <div class="col-md-6">
+            <label class="form-label" for="department"><i class="bi bi-building me-1 text-primary"></i>{{ form.department.label.text }}</label>
+            {{ form.department(class="form-control" + (" is-invalid" if form.department.errors else ""), placeholder="e.g. Computer Science", id="department") }}
+            {% for e in form.department.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
+          </div>
+          <div class="col-md-6">
+            <label class="form-label" for="program"><i class="bi bi-book me-1 text-primary"></i>{{ form.program.label.text }}</label>
+            {{ form.program(class="form-control" + (" is-invalid" if form.program.errors else ""), placeholder="e.g. B.Tech CSE", id="program") }}
+            {% for e in form.program.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
+          </div>
+          <div class="col-md-6">
+            <label class="form-label" for="semester"><i class="bi bi-layers me-1 text-primary"></i>{{ form.semester.label.text }}</label>
+            {{ form.semester(class="form-control" + (" is-invalid" if form.semester.errors else ""), placeholder="Semester (1-12)", id="semester") }}
+            {% for e in form.semester.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
+          </div>
+          <div class="col-md-6">
+            <label class="form-label" for="reg-password"><i class="bi bi-lock me-1 text-primary"></i>{{ form.password.label.text }}</label>
+            {{ form.password(class="form-control" + (" is-invalid" if form.password.errors else ""), placeholder="Min 6 characters", id="reg-password") }}
+            {% for e in form.password.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
+          </div>
+          <div class="col-md-6">
+            <label class="form-label" for="confirm-password"><i class="bi bi-shield-check me-1 text-primary"></i>{{ form.confirm_password.label.text }}</label>
+            {{ form.confirm_password(class="form-control" + (" is-invalid" if form.confirm_password.errors else ""), placeholder="Repeat password", id="confirm-password") }}
+            {% for e in form.confirm_password.errors %}<div class="text-danger small mt-1">{{ e }}</div>{% endfor %}
+          </div>
+        </div>
+
+        <div class="d-grid mt-4">
+          <button type="submit" class="btn btn-primary btn-lg shadow-sm" id="register-submit">
+            <i class="bi bi-person-check-fill me-2"></i>Complete Student Registration
+          </button>
+        </div>
+      </form>
+
+      <div class="text-center mt-3 pt-3 border-top">
+        <a href="{{ url_for('auth.login') }}" class="text-muted small text-decoration-none">
+          Already have an account? <span class="text-primary fw-600">Sign In &rarr;</span>
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

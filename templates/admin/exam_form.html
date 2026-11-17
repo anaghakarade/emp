@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<div class="page-header mb-4">
+  <nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+      <li class="breadcrumb-item"><a href="{{ url_for('admin.examinations') }}">Examinations</a></li>
+      <li class="breadcrumb-item active">{{ title }}</li>
+    </ol>
+  </nav>
+  <h1 class="page-title">{{ title }}</h1>
+</div>
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <div class="card emp-card">
+      <div class="card-body">
+        <form method="POST" novalidate>
+          {{ form.hidden_tag() }}
+          <div class="row g-3">
+            <div class="col-md-8">
+              <label class="form-label fw-500">{{ form.course_id.label.text }}</label>
+              {{ form.course_id(class="form-select" + (" is-invalid" if form.course_id.errors else ""), id="exam-course") }}
+              {% for e in form.course_id.errors %}<div class="invalid-feedback">{{ e }}</div>{% endfor %}
+            </div>
+            <div class="col-md-4">
+              <label class="form-label fw-500">{{ form.exam_type.label.text }}</label>
+              {{ form.exam_type(class="form-select", id="exam-type") }}
+            </div>
+            <div class="col-12">
+              <label class="form-label fw-500">{{ form.exam_name.label.text }}</label>
+              {{ form.exam_name(class="form-control" + (" is-invalid" if form.exam_name.errors else ""), placeholder="e.g. Mid-Semester Viva", id="exam-name") }}
+              {% for e in form.exam_name.errors %}<div class="invalid-feedback">{{ e }}</div>{% endfor %}
+            </div>
+            <div class="col-12">
+              <label class="form-label fw-500">{{ form.description.label.text }}</label>
+              {{ form.description(class="form-control", rows=2, placeholder="Optional description", id="exam-desc") }}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-500">{{ form.duration_minutes.label.text }}</label>
+              {{ form.duration_minutes(class="form-control" + (" is-invalid" if form.duration_minutes.errors else ""), placeholder="e.g. 30", id="exam-duration") }}
+              {% for e in form.duration_minutes.errors %}<div class="invalid-feedback">{{ e }}</div>{% endfor %}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-500">{{ form.max_marks.label.text }}</label>
+              {{ form.max_marks(class="form-control" + (" is-invalid" if form.max_marks.errors else ""), placeholder="e.g. 100", id="exam-marks") }}
+              {% for e in form.max_marks.errors %}<div class="invalid-feedback">{{ e }}</div>{% endfor %}
+            </div>
+
+            <div class="col-12"><hr class="my-1"><h6 class="fw-600">Slot Creation Window</h6></div>
+            <div class="col-md-6">
+              <label class="form-label fw-500">{{ form.slot_creation_start.label.text }}</label>
+              {{ form.slot_creation_start(class="form-control", id="slot-create-start") }}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-500">{{ form.slot_creation_end.label.text }}</label>
+              {{ form.slot_creation_end(class="form-control", id="slot-create-end") }}
+            </div>
+
+            <div class="col-12"><hr class="my-1"><h6 class="fw-600">Student Booking Window</h6></div>
+            <div class="col-md-6">
+              <label class="form-label fw-500">{{ form.slot_booking_start.label.text }}</label>
+              {{ form.slot_booking_start(class="form-control", id="slot-book-start") }}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-500">{{ form.slot_booking_end.label.text }}</label>
+              {{ form.slot_booking_end(class="form-control", id="slot-book-end") }}
+            </div>
+
+            <div class="col-md-4">
+              <label class="form-label fw-500">{{ form.status.label.text }}</label>
+              {{ form.status(class="form-select", id="exam-status") }}
+            </div>
+          </div>
+          <div class="d-flex gap-2 mt-4">
+            {{ form.submit(class="btn btn-primary", id="save-exam-btn") }}
+            <a href="{{ url_for('admin.examinations') }}" class="btn btn-outline-secondary">Cancel</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

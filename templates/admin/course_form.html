@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<div class="page-header mb-4">
+  <nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+      <li class="breadcrumb-item"><a href="{{ url_for('admin.courses') }}">Courses</a></li>
+      <li class="breadcrumb-item active">{{ title }}</li>
+    </ol>
+  </nav>
+  <h1 class="page-title">{{ title }}</h1>
+</div>
+<div class="row justify-content-center">
+  <div class="col-md-8 col-lg-6">
+    <div class="card emp-card">
+      <div class="card-body">
+        <form method="POST" novalidate>
+          {{ form.hidden_tag() }}
+          <div class="mb-3">
+            <label class="form-label fw-500">{{ form.course_code.label.text }}</label>
+            {{ form.course_code(class="form-control" + (" is-invalid" if form.course_code.errors else ""), placeholder="e.g. CS101", id="course-code") }}
+            {% for e in form.course_code.errors %}<div class="invalid-feedback">{{ e }}</div>{% endfor %}
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-500">{{ form.course_name.label.text }}</label>
+            {{ form.course_name(class="form-control" + (" is-invalid" if form.course_name.errors else ""), placeholder="Full course name", id="course-name") }}
+            {% for e in form.course_name.errors %}<div class="invalid-feedback">{{ e }}</div>{% endfor %}
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-500">{{ form.description.label.text }}</label>
+            {{ form.description(class="form-control" + (" is-invalid" if form.description.errors else ""), rows=3, placeholder="Optional description", id="course-desc") }}
+            {% for e in form.description.errors %}<div class="invalid-feedback">{{ e }}</div>{% endfor %}
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-500">{{ form.status.label.text }}</label>
+            {{ form.status(class="form-select", id="course-status") }}
+          </div>
+          <div class="d-flex gap-2 mt-4">
+            {{ form.submit(class="btn btn-primary", id="save-course-btn") }}
+            <a href="{{ url_for('admin.courses') }}" class="btn btn-outline-secondary">Cancel</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

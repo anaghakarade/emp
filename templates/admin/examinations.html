@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+{% block title %}Examinations{% endblock %}
+{% block content %}
+<div class="page-header d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+  <div>
+    <h1 class="page-title"><i class="bi bi-clipboard-check me-2 text-primary"></i>Examination Cycles</h1>
+    <p class="text-muted mb-0">Create examination milestones, assign rubric criteria, and manage booking windows</p>
+  </div>
+  <a href="{{ url_for('admin.new_examination') }}" class="btn btn-primary shadow-sm" id="add-exam-btn">
+    <i class="bi bi-plus-lg me-1"></i>New Examination
+  </a>
+</div>
+
+<!-- Filters Card -->
+<div class="card emp-card mb-4">
+  <div class="card-body py-3">
+    <form method="GET" class="d-flex gap-2 flex-wrap align-items-center">
+      <div class="input-group" style="max-width:380px">
+        <span class="input-group-text"><i class="bi bi-search"></i></span>
+        <input type="text" name="q" class="form-control" placeholder="Search by exam name..." value="{{ q }}" id="exam-search">
+        <button class="btn btn-primary" type="submit">Search</button>
+      </div>
+      <select name="status" class="form-select" style="max-width:210px" onchange="this.form.submit()" id="exam-status-filter">
+        <option value="">All Statuses</option>
+        {% for s in ['Draft','Slot Creation','Booking Open','Closed','Completed'] %}
+        <option value="{{ s }}" {% if status_filter == s %}selected{% endif %}>{{ s }}</option>
+        {% endfor %}
+      </select>
+      {% if q or status_filter %}
+      <a href="{{ url_for('admin.examinations') }}" class="btn btn-outline-secondary">
+        <i class="bi bi-x-circle me-1"></i>Reset
+      </a>
+      {% endif %}
+    </form>
+  </div>
+</div>
+
+<div class="card emp-card">
+  <div class="card-body p-0">
+    {% if examinations %}
+    <div class="table-responsive">
+      <table class="table table-hover emp-table mb-0">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Examination</th>
+            <th>Course</th>
+            <th>Type</th>
+            <th>Max Marks</th>
+            <th>Status</th>
+            <th>Booking Window</th>
+            <th class="text-end">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for exam in examinations %}
+          <tr>
+            <td><span class="text-muted small fw-600">#{{ exam.id }}</span></td>
+            <td>
+              <div class="fw-600 text-dark">{{ exam.exam_name }}</div>
+              <small class="text-muted">{{ exam.duration_minutes }} mins</small>
+            </td>
+            <td>
+              <code class="px-2 py-1 bg-light border rounded text-dark fw-600">{{ exam.course.course_code }}</code>
+            </td>
+            <td>
+              <span class="badge bg-secondary-subtle text-dark border">{{ exam.exam_type }}</span>
+            </td>
+            <td>
+              <span class="fw-700 text-dark">{{ exam.max_marks }}</span>
+            </td>
+            <td>
+              <span class="badge badge-status-exam-{{ exam.status.lower().replace(' ','-') }}">{{ exam.status }}</span>
+            </td>
+            <td class="small text-muted">
+              {% if exam.slot_booking_start %}
+                <i class="bi bi-calendar-event me-1"></i>{{ exam.slot_booking_start.strftime('%d %b') }} – {{ exam.slot_booking_end.strftime('%d %b %Y') if exam.slot_booking_end else 'Open' }}
+              {% else %}
+                <span class="text-muted">—</span>
+              {% endif %}
+            </td>
+            <td class="text-end">
+              <div class="d-inline-flex gap-1 flex-wrap justify-content-end">
+                <a href="{{ url_for('admin.edit_examination', exam_id=exam.id) }}" class="btn btn-sm btn-outline-primary" title="Edit Exam">
+                  <i class="bi bi-pencil"></i>
+                </a>
+                <a href="{{ url_for('admin.rubrics', exam_id=exam.id) }}" class="btn btn-sm btn-outline-purple" title="Manage Rubric Criteria">
+                  <i class="bi bi-list-check"></i>
+                </a>
+                <a href="{{ url_for('admin.slots') }}?exam_id={{ exam.id }}" class="btn btn-sm btn-outline-teal" title="View Schedule Slots">
+                  <i class="bi bi-calendar3"></i>
+                </a>
+                <form method="POST" action="{{ url_for('admin.delete_examination', exam_id=exam.id) }}" class="d-inline"
+                      onsubmit="return confirm('Delete examination {{ exam.exam_name }}?')">
+                  <button type="submit" class="btn btn-sm btn-outline-danger" title="Delete">
+                    <i class="bi bi-trash"></i>
+                  </button>
+                </form>
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="empty-state py-5">
+      <i class="bi bi-clipboard-x text-muted fs-1"></i>
+      <h5>No examinations found</h5>
+      <p class="text-muted small">{% if q or status_filter %}No examinations matched your filters.{% else %}Define your first examination milestone.{% endif %}</p>
+      {% if not q and not status_filter %}
+      <a href="{{ url_for('admin.new_examination') }}" class="btn btn-primary shadow-sm">
+        <i class="bi bi-plus-lg me-1"></i>Create First Examination
+      </a>
+      {% endif %}
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

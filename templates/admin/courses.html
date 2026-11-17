@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+{% block title %}Courses{% endblock %}
+{% block content %}
+<div class="page-header d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+  <div>
+    <h1 class="page-title"><i class="bi bi-journal-text me-2 text-primary"></i>Academic Courses</h1>
+    <p class="text-muted mb-0">Manage course catalogs, department alignments, and linked assessment cycles</p>
+  </div>
+  <a href="{{ url_for('admin.new_course') }}" class="btn btn-primary shadow-sm" id="add-course-btn">
+    <i class="bi bi-plus-lg me-1"></i>New Course
+  </a>
+</div>
+
+<!-- Search Bar -->
+<div class="card emp-card mb-4">
+  <div class="card-body py-3">
+    <form method="GET" class="d-flex gap-2 flex-wrap align-items-center">
+      <div class="input-group" style="max-width:420px">
+        <span class="input-group-text"><i class="bi bi-search"></i></span>
+        <input type="text" name="q" class="form-control" placeholder="Search by course code or title..." value="{{ q }}" id="course-search">
+        <button class="btn btn-primary" type="submit">Search</button>
+      </div>
+      {% if q %}
+      <a href="{{ url_for('admin.courses') }}" class="btn btn-outline-secondary">
+        <i class="bi bi-x-circle me-1"></i>Reset
+      </a>
+      {% endif %}
+    </form>
+  </div>
+</div>
+
+<div class="card emp-card">
+  <div class="card-body p-0">
+    {% if courses %}
+    <div class="table-responsive">
+      <table class="table table-hover emp-table mb-0">
+        <thead>
+          <tr>
+            <th>Course Code</th>
+            <th>Course Title</th>
+            <th>Description</th>
+            <th>Exams</th>
+            <th>Status</th>
+            <th class="text-end">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for course in courses %}
+          <tr>
+            <td>
+              <code class="px-2 py-1 bg-light border rounded text-primary fw-600">{{ course.course_code }}</code>
+            </td>
+            <td>
+              <span class="fw-600 text-dark">{{ course.course_name }}</span>
+            </td>
+            <td class="text-muted small">
+              {{ (course.description or 'No syllabus description provided.')[:65] }}{% if course.description and course.description|length > 65 %}...{% endif %}
+            </td>
+            <td>
+              <span class="badge bg-primary-subtle text-primary border border-primary-subtle">
+                {{ course.examinations.count() }} exams
+              </span>
+            </td>
+            <td>
+              <span class="badge {% if course.status == 'active' %}bg-success-subtle text-success border border-success-subtle{% else %}bg-secondary-subtle text-secondary border border-secondary-subtle{% endif %}">
+                <i class="bi bi-dot"></i>{{ course.status.title() }}
+              </span>
+            </td>
+            <td class="text-end">
+              <div class="d-inline-flex gap-1">
+                <a href="{{ url_for('admin.edit_course', course_id=course.id) }}" class="btn btn-sm btn-outline-primary" title="Edit Course">
+                  <i class="bi bi-pencil"></i>
+                </a>
+                <a href="{{ url_for('admin.examinations') }}?course_id={{ course.id }}" class="btn btn-sm btn-outline-teal" title="View Related Exams">
+                  <i class="bi bi-clipboard-check"></i>
+                </a>
+                <form method="POST" action="{{ url_for('admin.delete_course', course_id=course.id) }}" class="d-inline"
+                      onsubmit="return confirm('Delete course {{ course.course_name }}? This will also remove all associated examination records.')">
+                  <button type="submit" class="btn btn-sm btn-outline-danger" title="Delete Course">
+                    <i class="bi bi-trash"></i>
+                  </button>
+                </form>
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="empty-state py-5">
+      <i class="bi bi-journal-x text-muted fs-1"></i>
+      <h5>No academic courses found</h5>
+      <p class="text-muted small">{% if q %}No course matched your query "{{ q }}".{% else %}Start by registering your first curriculum course.{% endif %}</p>
+      {% if not q %}
+      <a href="{{ url_for('admin.new_course') }}" class="btn btn-primary shadow-sm">
+        <i class="bi bi-plus-lg me-1"></i>Create First Course
+      </a>
+      {% endif %}
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

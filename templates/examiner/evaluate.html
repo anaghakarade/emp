@@ -1,0 +1,138 @@
+{% extends "base.html" %}
+{% block title %}Evaluate Student{% endblock %}
+{% block content %}
+<div class="page-header mb-4">
+  <nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+      <li class="breadcrumb-item"><a href="{{ url_for('examiner.my_slots') }}">My Slots</a></li>
+      <li class="breadcrumb-item"><a href="{{ url_for('examiner.slot_students', slot_id=booking.slot_id) }}">Students</a></li>
+      <li class="breadcrumb-item active">Evaluate</li>
+    </ol>
+  </nav>
+  <h1 class="page-title"><i class="bi bi-clipboard-data me-2"></i>Evaluate Student</h1>
+  <p class="text-muted">
+    <strong>{{ booking.student_profile.user.full_name }}</strong>
+    ({{ booking.student_profile.student_id or 'N/A' }}) —
+    {{ booking.slot.examination.exam_name }}
+  </p>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-8">
+    <div class="card emp-card">
+      <div class="card-header">
+        <h6 class="mb-0 fw-600"><i class="bi bi-list-check me-2"></i>Rubric Evaluation</h6>
+      </div>
+      <div class="card-body">
+        <form method="POST" novalidate>
+          {{ remarks_form.hidden_tag() }}
+
+          {% if rubrics %}
+          <div class="table-responsive mb-4">
+            <table class="table emp-table">
+              <thead>
+                <tr><th>Criterion</th><th>Description</th><th>Max Marks</th><th>Score</th></tr>
+              </thead>
+              <tbody>
+                {% for rubric in rubrics %}
+                <tr>
+                  <td class="fw-500">{{ rubric.criterion_name }}</td>
+                  <td class="text-muted small">{{ rubric.description or '—' }}</td>
+                  <td><span class="badge bg-secondary">{{ rubric.max_marks }}</span></td>
+                  <td>
+                    <input
+                      type="number"
+                      name="rubric_{{ rubric.id }}"
+                      id="rubric-{{ rubric.id }}"
+                      class="form-control form-control-sm"
+                      style="max-width: 80px"
+                      min="0"
+                      max="{{ rubric.max_marks }}"
+                      step="0.5"
+                      value="{{ scores.get(rubric.id, 0) }}"
+                    >
+                  </td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+          {% else %}
+          <div class="alert alert-info">
+            <i class="bi bi-info-circle me-2"></i>No rubric criteria defined for this examination. Use the remarks field for evaluation.
+          </div>
+          {% endif %}
+
+          <div class="mb-3">
+            <label class="form-label fw-500">Overall Remarks</label>
+            <textarea name="remarks" id="eval-remarks" class="form-control" rows="3"
+                      placeholder="Provide overall feedback for the student...">{{ evaluation.remarks or '' }}</textarea>
+          </div>
+
+          {% if evaluation.total_marks is not none %}
+          <div class="alert alert-success">
+            <i class="bi bi-award me-2"></i>
+            <strong>Current Total: {{ evaluation.total_marks }} marks</strong>
+            {% if evaluation.is_published %} <span class="badge bg-success ms-2">Published</span>{% endif %}
+          </div>
+          {% endif %}
+
+          <div class="form-check form-switch mb-4 p-3 bg-light rounded border">
+            <input class="form-check-input ms-0 me-2" type="checkbox" name="is_published" id="is_published" value="1"
+                   {% if evaluation.is_published or evaluation.total_marks is none %}checked{% endif %}>
+            <label class="form-check-label fw-600" for="is_published">
+              <i class="bi bi-cloud-arrow-up me-1 text-success"></i>Publish Evaluation (Release results to student immediately)
+            </label>
+            <div class="text-muted small mt-1">
+              When checked, the candidate's marks, scorecard, and remarks become visible to the student immediately in Phase 7.
+            </div>
+          </div>
+
+          <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-primary" id="submit-eval-btn">
+              <i class="bi bi-send me-1"></i>Save &amp; Submit Evaluation
+            </button>
+            <a href="{{ url_for('examiner.slot_students', slot_id=booking.slot_id) }}" class="btn btn-outline-secondary">Cancel</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Student Info Panel -->
+  <div class="col-lg-4">
+    <div class="card emp-card mb-3">
+      <div class="card-header"><h6 class="mb-0 fw-600">Student Info</h6></div>
+      <div class="card-body">
+        <dl class="row mb-0 small">
+          <dt class="col-5">Name</dt>
+          <dd class="col-7">{{ booking.student_profile.user.full_name }}</dd>
+          <dt class="col-5">ID</dt>
+          <dd class="col-7">{{ booking.student_profile.student_id or '—' }}</dd>
+          <dt class="col-5">Program</dt>
+          <dd class="col-7">{{ booking.student_profile.program or '—' }}</dd>
+          <dt class="col-5">Dept</dt>
+          <dd class="col-7">{{ booking.student_profile.department or '—' }}</dd>
+          <dt class="col-5">Email</dt>
+          <dd class="col-7 text-truncate">{{ booking.student_profile.user.email }}</dd>
+        </dl>
+      </div>
+    </div>
+    <div class="card emp-card">
+      <div class="card-header"><h6 class="mb-0 fw-600">Exam Info</h6></div>
+      <div class="card-body">
+        <dl class="row mb-0 small">
+          <dt class="col-5">Exam</dt>
+          <dd class="col-7">{{ booking.slot.examination.exam_name }}</dd>
+          <dt class="col-5">Type</dt>
+          <dd class="col-7"><span class="badge bg-info text-dark">{{ booking.slot.examination.exam_type }}</span></dd>
+          <dt class="col-5">Max Marks</dt>
+          <dd class="col-7">{{ booking.slot.examination.max_marks }}</dd>
+          <dt class="col-5">Date</dt>
+          <dd class="col-7">{{ booking.slot.date.strftime('%d %b %Y') }}</dd>
+        </dl>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
